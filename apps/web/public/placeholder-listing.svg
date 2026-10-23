@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+  <rect width="400" height="300" fill="#f3f4f6"/>
+  <rect x="160" y="100" width="80" height="60" rx="4" fill="#d1d5db"/>
+  <circle cx="200" cy="140" r="20" fill="#9ca3af"/>
+  <path d="M160 160 L200 120 L240 160Z" fill="#9ca3af"/>
+  <text x="200" y="195" font-family="system-ui" font-size="12" fill="#9ca3af" text-anchor="middle">No Image</text>
+</svg>

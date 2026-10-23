@@ -1,0 +1,10 @@
+# Ignore OS and browser files
+AppData/
+node_modules/
+.git/
+android/
+ios/
+*.log
+.expo/
+dist/
+web-build/

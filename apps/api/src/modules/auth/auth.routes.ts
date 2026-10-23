@@ -1,0 +1,66 @@
+// =============================================================
+// Auth Routes
+// =============================================================
+
+import { Router, IRouter } from 'express'
+import { validateBody } from '@/shared/middleware/validate.middleware'
+import { authenticate } from '@/shared/middleware/auth.middleware'
+import {
+  authRateLimit,
+  passwordResetRateLimit,
+} from '@/shared/middleware/rateLimit.middleware'
+import { asyncHandler } from '@/shared/utils/asyncHandler'
+import {
+  RegisterSchema,
+  LoginSchema,
+  RefreshTokenSchema,
+  ForgotPasswordSchema,
+  ResetPasswordSchema,
+} from '@ethiopian-marketplace/validation'
+import { z } from 'zod'
+import {
+  handleRegister,
+  handleLogin,
+  handleLogout,
+  handleLogoutAll,
+  handleRefresh,
+  handleVerifyEmail,
+  handleResendVerification,
+  handleForgotPassword,
+  handleResetPassword,
+  handleMe,
+} from './auth.controller'
+
+export const authRouter: IRouter = Router()
+
+// ── Public routes (rate-limited) ──────────────────────────────
+
+authRouter.post('/register', authRateLimit, validateBody(RegisterSchema), asyncHandler(handleRegister))
+authRouter.post('/login', authRateLimit, validateBody(LoginSchema), asyncHandler(handleLogin))
+authRouter.post('/refresh', authRateLimit, validateBody(RefreshTokenSchema), asyncHandler(handleRefresh))
+
+authRouter.post(
+  '/verify-email',
+  authRateLimit,
+  validateBody(z.object({
+    userId: z.string().cuid(),
+    code: z.string().length(6).regex(/^\d{6}$/),
+  })),
+  asyncHandler(handleVerifyEmail),
+)
+
+authRouter.post(
+  '/resend-verification',
+  authRateLimit,
+  validateBody(z.object({ userId: z.string().cuid() })),
+  asyncHandler(handleResendVerification),
+)
+
+authRouter.post('/forgot-password', passwordResetRateLimit, validateBody(ForgotPasswordSchema), asyncHandler(handleForgotPassword))
+authRouter.post('/reset-password', passwordResetRateLimit, validateBody(ResetPasswordSchema), asyncHandler(handleResetPassword))
+
+// ── Authenticated routes ──────────────────────────────────────
+
+authRouter.post('/logout', authenticate, validateBody(RefreshTokenSchema), asyncHandler(handleLogout))
+authRouter.post('/logout-all', authenticate, asyncHandler(handleLogoutAll))
+authRouter.get('/me', authenticate, asyncHandler(handleMe))

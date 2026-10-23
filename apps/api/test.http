@@ -1,0 +1,324 @@
+### Ethiopian Marketplace API — Milestone 2 Test Requests
+### Use with VS Code REST Client extension (humao.rest-client)
+### Or import into Postman/Insomnia
+
+@baseUrl = http://localhost:4000/api/v1
+@contentType = application/json
+
+### ── Variables (fill in after register/login) ───────────────
+@userId = PASTE_USER_ID_HERE
+@accessToken = PASTE_ACCESS_TOKEN_HERE
+@refreshToken = PASTE_REFRESH_TOKEN_HERE
+@sellerId = PASTE_SELLER_ID_HERE
+
+# ==============================================================
+# HEALTH CHECK
+# ==============================================================
+
+### Health check
+GET http://localhost:4000/api/v1/health
+
+# ==============================================================
+# AUTH
+# ==============================================================
+
+### 1. Register a new buyer
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "email": "test@example.com",
+  "password": "Password123",
+  "firstName": "Abebe",
+  "lastName": "Bekele",
+  "preferredLanguage": "en"
+}
+
+###
+
+### 2. Register with Ethiopian phone number
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "phone": "+251911234567",
+  "password": "Password123",
+  "firstName": "Tigist",
+  "lastName": "Haile",
+  "preferredLanguage": "am"
+}
+
+###
+
+### 3. Verify email (paste userId from register response + code from email)
+POST {{baseUrl}}/auth/verify-email
+Content-Type: {{contentType}}
+
+{
+  "userId": "{{userId}}",
+  "code": "123456"
+}
+
+###
+
+### 4. Login with email
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "identifier": "test@example.com",
+  "password": "Password123"
+}
+
+###
+
+### 5. Login with phone
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "identifier": "+251911234567",
+  "password": "Password123"
+}
+
+###
+
+### 6. Get current user (requires accessToken)
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{accessToken}}
+
+###
+
+### 7. Refresh access token
+POST {{baseUrl}}/auth/refresh
+Content-Type: {{contentType}}
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+###
+
+### 8. Forgot password
+POST {{baseUrl}}/auth/forgot-password
+Content-Type: {{contentType}}
+
+{
+  "identifier": "test@example.com"
+}
+
+###
+
+### 9. Logout
+POST {{baseUrl}}/auth/logout
+Content-Type: {{contentType}}
+Authorization: Bearer {{accessToken}}
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+###
+
+# ==============================================================
+# USERS
+# ==============================================================
+
+### 10. Get my profile
+GET {{baseUrl}}/users/me
+Authorization: Bearer {{accessToken}}
+
+###
+
+### 11. Update my profile
+PATCH {{baseUrl}}/users/me
+Content-Type: {{contentType}}
+Authorization: Bearer {{accessToken}}
+
+{
+  "firstName": "Abebe",
+  "lastName": "Kebede",
+  "preferredLanguage": "am"
+}
+
+###
+
+### 12. Change password
+POST {{baseUrl}}/users/me/change-password
+Content-Type: {{contentType}}
+Authorization: Bearer {{accessToken}}
+
+{
+  "currentPassword": "Password123",
+  "newPassword": "NewPassword456"
+}
+
+###
+
+### 13. List addresses
+GET {{baseUrl}}/users/me/addresses
+Authorization: Bearer {{accessToken}}
+
+###
+
+### 14. Add an address
+POST {{baseUrl}}/users/me/addresses
+Content-Type: {{contentType}}
+Authorization: Bearer {{accessToken}}
+
+{
+  "label": "Home",
+  "recipientName": "Abebe Bekele",
+  "phone": "+251911234567",
+  "locationId": "PASTE_LOCATION_ID_FROM_LOCATIONS_ENDPOINT",
+  "streetAddress": "Bole, Near Atlas Hotel",
+  "isDefault": true
+}
+
+###
+
+# ==============================================================
+# SELLERS
+# ==============================================================
+
+### 15. Become a seller (create seller profile)
+POST {{baseUrl}}/sellers
+Content-Type: {{contentType}}
+Authorization: Bearer {{accessToken}}
+
+{
+  "businessName": "Abebe Electronics",
+  "businessNameAm": "አበበ ኤሌክትሮኒክስ",
+  "description": "Quality electronics at the best prices in Addis Ababa",
+  "descriptionAm": "በአዲስ አበባ ምርጥ ዋጋ ጥራት ያለው ኤሌክትሮኒክስ",
+  "websiteUrl": null,
+  "socialLinks": {
+    "telegram": "t.me/abebeelectronics"
+  }
+}
+
+###
+
+### 16. Get my seller profile
+GET {{baseUrl}}/sellers/me
+Authorization: Bearer {{accessToken}}
+
+###
+
+### 17. Update seller profile
+PATCH {{baseUrl}}/sellers/me
+Content-Type: {{contentType}}
+Authorization: Bearer {{accessToken}}
+
+{
+  "description": "Updated description — best electronics store in Bole",
+  "descriptionAm": "የተዘመነ መግለጫ — ቦሌ ምርጥ ኤሌክትሮኒክስ ሱቅ"
+}
+
+###
+
+### 18. Get public seller profile (paste seller profile id)
+GET {{baseUrl}}/sellers/{{sellerId}}
+
+###
+
+### 19. Get seller's public listings
+GET {{baseUrl}}/sellers/{{sellerId}}/listings
+
+###
+
+### 20. Get seller reviews
+GET {{baseUrl}}/sellers/{{sellerId}}/reviews
+
+###
+
+# ==============================================================
+# LOCATIONS
+# ==============================================================
+
+### 21. List all regions
+GET {{baseUrl}}/locations
+
+###
+
+### 22. Full location tree (regions + cities)
+GET {{baseUrl}}/locations/tree
+
+###
+
+### 23. Search locations
+GET {{baseUrl}}/locations/search?q=addis
+
+###
+
+### 24. Search cities only
+GET {{baseUrl}}/locations/search?q=bole&level=CITY
+
+###
+
+### 25. Get Addis Ababa region (find id from /locations first)
+GET {{baseUrl}}/locations/PASTE_REGION_ID_HERE
+
+###
+
+### 26. Get children of a region (sub-cities / cities)
+GET {{baseUrl}}/locations/PASTE_REGION_ID_HERE/children
+
+###
+
+# ==============================================================
+# ERROR CASES — verify proper error responses
+# ==============================================================
+
+### 27. Login with wrong password → 401 INVALID_CREDENTIALS
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "identifier": "test@example.com",
+  "password": "WrongPassword"
+}
+
+###
+
+### 28. Access protected route without token → 401 UNAUTHORIZED
+GET {{baseUrl}}/users/me
+
+###
+
+### 29. Register with duplicate email → 409 EMAIL_ALREADY_EXISTS
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "email": "test@example.com",
+  "password": "Password123",
+  "firstName": "Another",
+  "lastName": "User"
+}
+
+###
+
+### 30. Register with invalid phone → 400 VALIDATION_ERROR
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "phone": "0911234567",
+  "password": "Password123",
+  "firstName": "Test",
+  "lastName": "User"
+}
+
+###
+
+### 31. Create seller profile twice → 409 SELLER_PROFILE_EXISTS
+POST {{baseUrl}}/sellers
+Content-Type: {{contentType}}
+Authorization: Bearer {{accessToken}}
+
+{
+  "businessName": "Duplicate Store"
+}
+
+###

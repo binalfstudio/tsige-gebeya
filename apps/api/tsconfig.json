@@ -1,0 +1,41 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "lib": ["ES2022"],
+    "outDir": "./dist",
+    "rootDirs": [
+      "./src",
+      "../../packages/types/src",
+      "../../packages/validation/src"
+    ],
+    "strict": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "incremental": true,
+    "tsBuildInfoFile": "./.tsbuildinfo",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@ethiopian-marketplace/types": ["../../packages/types/src/index.ts"],
+      "@ethiopian-marketplace/validation": ["../../packages/validation/src/index.ts"]
+    }
+  },
+  "include": [
+    "src/**/*",
+    "../../packages/types/src/**/*",
+    "../../packages/validation/src/**/*"
+  ],
+  "exclude": ["node_modules", "dist", "prisma"]
+}

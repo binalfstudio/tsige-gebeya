@@ -1,0 +1,50 @@
+# Environment files — NEVER commit these
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+out/
+.next/
+.expo/
+
+# TypeScript
+*.tsbuildinfo
+
+# Prisma generated
+apps/api/src/prisma/generated/
+apps/api/generated/
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/settings.json
+.idea/
+
+# Test coverage
+coverage/
+.nyc_output/
+
+# Mobile
+*.apk
+*.aab
+*.ipa
+
+# Secrets
+*.pem
+*.key
+*.cert
+*.p12
+secrets/

@@ -1,0 +1,28 @@
+{
+  "name": "ethiopian-marketplace",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ethiopian AI-powered marketplace — monorepo root",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:api": "pnpm --filter api dev",
+    "dev:web": "pnpm --filter web dev",
+    "dev:admin": "pnpm --filter admin dev",
+    "dev:mobile": "pnpm --filter mobile start",
+    "build": "pnpm --filter api build && pnpm --filter web build && pnpm --filter admin build",
+    "typecheck": "pnpm --filter api typecheck && pnpm --filter web typecheck && pnpm --filter admin typecheck",
+    "test": "pnpm --filter api test && pnpm --filter web test",
+    "test:api": "pnpm --filter api test",
+    "test:web": "pnpm --filter web test",
+    "lint": "pnpm --filter api lint && pnpm --filter web lint && pnpm --filter admin lint",
+    "clean": "pnpm --filter \"*\" clean"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "packageManager": "pnpm@8.15.0"
+}
