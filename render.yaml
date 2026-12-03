@@ -13,7 +13,7 @@ services:
     name: tsige-api
     runtime: node
     plan: free
-    buildCommand: pnpm install --frozen-lockfile && pnpm --filter api prisma:generate && pnpm --filter api build
+    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm --filter api prisma:generate && pnpm --filter api build
     startCommand: pnpm --filter api prisma:deploy && pnpm --filter api prisma:seed && pnpm --filter api start
     healthCheckPath: /api/v1/health
     envVars:
@@ -46,7 +46,7 @@ services:
   - type: web
     name: tsige-web
     runtime: static
-    buildCommand: pnpm install --frozen-lockfile && pnpm --filter web build
+    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm --filter web build
     staticPublishPath: apps/web/dist
     routes:
       - type: rewrite
@@ -60,7 +60,7 @@ services:
   - type: web
     name: tsige-admin
     runtime: static
-    buildCommand: pnpm install --frozen-lockfile && pnpm --filter admin build
+    buildCommand: pnpm install --frozen-lockfile --prod=false && pnpm --filter admin build
     staticPublishPath: apps/admin/dist
     routes:
       - type: rewrite
