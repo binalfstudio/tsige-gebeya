@@ -184,3 +184,56 @@ export function useAddListingImage() {
     },
   })
 }
+
+// ── Upload image file (multipart) ─────────────────────────────
+// Uses POST /listings/:id/images/upload — same endpoint as mobile.
+// Replaces the URL-only approach so sellers can upload from device.
+
+export function useUploadListingImage() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ listingId, file }: { listingId: string; file: File }) => {
+      const form = new FormData()
+      form.append('image', file)
+      const { data } = await api.post(`/listings/${listingId}/images/upload`, form, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+      return data
+    },
+    onSuccess: (_data, { listingId }) => {
+      void qc.invalidateQueries({ queryKey: listingKeys.detail(listingId) })
+      void qc.invalidateQueries({ queryKey: ['listings', 'mine'] })
+    },
+  })
+}
+
+// ── Get seller's own listing (includes DRAFT status) ──────────
+// Uses GET /listings/:id/draft — authenticated, bypasses the
+// public endpoint's ACTIVE/SOLD-only filter.
+
+export function useMyListing(listingId: string | null) {
+  return useQuery({
+    queryKey: listingId ? [...listingKeys.detail(listingId), 'draft'] : [],
+    queryFn: async () => {
+      const { data } = await api.get<{ data: Listing }>(`/listings/${listingId}/draft`)
+      return data.data
+    },
+    enabled: !!listingId,
+    refetchInterval: listingId ? 2000 : false,
+  })
+}
+
+// ── Delete listing image ───────────────────────────────────────
+
+export function useDeleteListingImage(listingId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (imageId: string) => {
+      await api.delete(`/listings/${listingId}/images/${imageId}`)
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: listingKeys.detail(listingId) })
+      void qc.invalidateQueries({ queryKey: ['listings', 'mine'] })
+    },
+  })
+}

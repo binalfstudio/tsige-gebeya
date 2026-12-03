@@ -293,16 +293,24 @@ model Address {
   label          String
   recipientName  String
   phone          String
-  locationId     String
-  streetAddress  String
+  // ── Relational address (web) ───────────────────────────────
+  locationId     String?
+  streetAddress  String?
   latitude       Float?
   longitude      Float?
+  // ── Flat address (mobile) — stored directly ───────────────
+  addressLine1   String?
+  addressLine2   String?
+  city           String?
+  region         String?
+  country        String   @default("Ethiopia")
+  // ─────────────────────────────────────────────────────────
   isDefault      Boolean  @default(false)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  location Location @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  location Location? @relation(fields: [locationId], references: [id], onDelete: SetNull)
   orders   Order[]
 
   @@index([userId])

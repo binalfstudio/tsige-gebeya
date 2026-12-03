@@ -78,3 +78,15 @@ export async function handleSetDefaultAddress(req: Request, res: Response, next:
     sendSuccess(res, { message: 'Default address updated.' })
   } catch (err) { next(err) }
 }
+
+export async function handleAvatarUpload(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    if (!req.file) {
+      res.status(400).json({ error: { message: 'No file uploaded.' } })
+      return
+    }
+    const avatarUrl = `/uploads/avatars/${req.file.filename}`
+    const user = await updateProfile(req.user!.id, { avatarUrl })
+    sendSuccess(res, { avatarUrl, user })
+  } catch (err) { next(err) }
+}

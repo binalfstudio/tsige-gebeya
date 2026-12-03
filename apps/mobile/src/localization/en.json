@@ -1,4 +1,4 @@
-{
+﻿{
   "common": {
     "search": "Search",
     "seeAll": "See all",
@@ -28,7 +28,7 @@
   },
   "auth": {
     "welcomeBack": "Welcome back",
-    "loginSubtitle": "Log in to EthioMarket",
+    "loginSubtitle": "Sign in to Tsige Gebeya",
     "emailOrPhone": "Email or Phone",
     "emailOrPhonePlaceholder": "you@example.com or +251…",
     "password": "Password",
@@ -41,7 +41,7 @@
     "missingFieldsMsg": "Please enter your email/phone and password.",
     "loginFailed": "Login Failed",
     "createAccount": "Create Account",
-    "createAccountSubtitle": "Join EthioMarket today",
+    "createAccountSubtitle": "Join Tsige Gebeya today",
     "verifyEmail": "Verify Email",
     "verifySubtitle": "Enter the code sent to {{email}}",
     "firstName": "First Name",
@@ -60,13 +60,15 @@
     "fillAllFields": "Please fill in all fields.",
     "weakPasswordTitle": "Weak password",
     "weakPasswordMsg": "Password must be at least 8 characters.",
+    "passwordNeedsLetter": "Password must contain at least one letter (a-z).",
+    "passwordNeedsNumber": "Password must contain at least one number (0-9).",
     "registrationFailed": "Registration Failed",
     "invalidCodeTitle": "Invalid code",
     "invalidCodeMsg": "Please enter the 6-digit code.",
     "verificationFailed": "Verification Failed"
   },
   "profile": {
-    "joinTitle": "Join EthioMarket",
+    "joinTitle": "Join Tsige Gebeya",
     "joinSubtitle": "Buy, sell, and track your listings",
     "listings": "Listings",
     "sales": "Sales",
@@ -78,9 +80,14 @@
     "messages": "Messages",
     "notifications": "Notifications",
     "accountSettings": "Account Settings",
+    "myAddresses": "My Addresses",
     "helpSupport": "Help & Support",
     "privacyPolicy": "Privacy Policy",
     "language": "Language / ቋንቋ",
+    "appearance": "Theme",
+    "themeLight": "Light",
+    "themeBlack": "Black",
+    "themeSystem": "Auto",
     "logoutConfirmTitle": "Log Out",
     "logoutConfirmMsg": "Are you sure you want to log out?"
   },

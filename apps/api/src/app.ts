@@ -10,6 +10,8 @@ import helmet from 'helmet'
 import cors from 'cors'
 import compression from 'compression'
 import pinoHttp from 'pino-http'
+import path from 'path'
+import fs from 'fs'
 
 import { config, corsOrigins, isDev } from '@/config'
 import { logger } from '@/shared/utils/logger'
@@ -29,6 +31,22 @@ import { searchRouter }     from '@/modules/search/search.routes'
 import { favoritesRouter }  from '@/modules/favorites/favorites.routes'
 import { messagesRouter }    from '@/modules/messages/messages.routes'
 import { notificationsRouter } from '@/modules/notifications/notifications.routes'
+import { ordersRouter }     from '@/modules/orders/orders.routes'
+import { paymentsRouter }   from '@/modules/payments/payments.routes'
+import { reviewsRouter }    from '@/modules/reviews/reviews.routes'
+import { adminRouter }      from '@/modules/admin/admin.routes'
+import { aiRouter }         from '@/modules/ai/ai.routes'
+import { reportsRouter }    from '@/modules/reports/reports.routes'
+import { promotionsRouter } from '@/modules/promotions/promotions.routes'
+
+function isOriginAllowed(origin: string, allowedList: string[]): boolean {
+  return allowedList.some((pattern) => {
+    if (pattern === '*') return true
+    if (!pattern.includes('*')) return pattern === origin
+    const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^.]+')
+    return new RegExp(`^${escaped}$`).test(origin)
+  })
+}
 
 export function createApp(): Application {
   const app = express()
@@ -58,7 +76,7 @@ export function createApp(): Application {
         // Allow requests with no origin (mobile apps, curl, Postman)
         if (!origin) return callback(null, true)
 
-        if (corsOrigins.includes(origin)) {
+        if (isOriginAllowed(origin, corsOrigins)) {
           return callback(null, true)
         }
 
@@ -118,6 +136,14 @@ export function createApp(): Application {
   app.use(express.json({ limit: '10mb' }))
   app.use(express.urlencoded({ extended: true, limit: '10mb' }))
 
+  // ── Serve uploaded files (listing images, avatars) ────────────
+  const publicDir = path.join(process.cwd(), 'public')
+  if (!fs.existsSync(publicDir)) fs.mkdirSync(publicDir, { recursive: true })
+  // Images are stored in public/uploads/... so we serve /uploads → public/uploads/
+  const uploadsDir = path.join(publicDir, 'uploads')
+  if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true })
+  app.use('/uploads', express.static(uploadsDir))
+
   // ── Global rate limiting ──────────────────────────────────────
   app.use('/api/', generalRateLimit)
 
@@ -150,17 +176,13 @@ export function createApp(): Application {
   app.use('/api/v1/favorites',       favoritesRouter)
   app.use('/api/v1/conversations',   messagesRouter)
   app.use('/api/v1/notifications',   notificationsRouter)
-
-  // Future milestones:
-  // app.use('/api/v1/conversations', messagesRouter)
-  // app.use('/api/v1/notifications', notificationsRouter)
-  // app.use('/api/v1/orders',        ordersRouter)
-  // app.use('/api/v1/payments',      paymentsRouter)
-  // app.use('/api/v1/reviews',       reviewsRouter)
-  // app.use('/api/v1/reports',       reportsRouter)
-  // app.use('/api/v1/promotions',    promotionsRouter)
-  // app.use('/api/v1/ai',            aiRouter)
-  // app.use('/api/v1/admin',         adminRouter)
+  app.use('/api/v1/orders',          ordersRouter)
+  app.use('/api/v1/payments',        paymentsRouter)
+  app.use('/api/v1/reviews',         reviewsRouter)
+  app.use('/api/v1/admin',           adminRouter)
+  app.use('/api/v1/ai',              aiRouter)
+  app.use('/api/v1/reports',         reportsRouter)
+  app.use('/api/v1/promotions',      promotionsRouter)
 
   // ── 404 handler ───────────────────────────────────────────────
   app.use((req: Request, res: Response) => {

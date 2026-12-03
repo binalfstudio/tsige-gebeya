@@ -4,11 +4,14 @@ import { tokenStorage } from '@/lib/api'
 import { PageSpinner } from '@/components/ui/Spinner'
 
 interface ProtectedRouteProps {
-  children:      React.ReactNode
-  requireSeller?: boolean
+  children:       React.ReactNode
+  requireSeller?:  boolean
+  requireAdmin?:   boolean
 }
 
-export function ProtectedRoute({ children, requireSeller }: ProtectedRouteProps) {
+const ADMIN_ROLES = ['ADMIN', 'SUPER_ADMIN', 'MODERATOR']
+
+export function ProtectedRoute({ children, requireSeller, requireAdmin }: ProtectedRouteProps) {
   const location  = useLocation()
   const hasToken  = !!tokenStorage.getAccess()
   const { data: user, isLoading } = useMe()
@@ -25,6 +28,10 @@ export function ProtectedRoute({ children, requireSeller }: ProtectedRouteProps)
 
   if (requireSeller && !user.roles.includes('SELLER')) {
     return <Navigate to="/dashboard/become-seller" replace />
+  }
+
+  if (requireAdmin && !user.roles.some(r => ADMIN_ROLES.includes(r))) {
+    return <Navigate to="/" replace />
   }
 
   return <>{children}</>

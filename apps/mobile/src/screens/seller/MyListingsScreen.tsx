@@ -1,17 +1,19 @@
-import React from 'react'
+﻿import React from 'react'
 import {
   View, Text, FlatList, TouchableOpacity,
-  StyleSheet, ActivityIndicator, Alert,
+  StyleSheet, ActivityIndicator, Alert, Image,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useNavigation } from '@react-navigation/native'
 import { Ionicons } from '@expo/vector-icons'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { api, getApiError } from '@/lib/api'
-import { colors, spacing, radius, fontSize, fontWeight } from '@/components/ui/theme'
+import { api, getApiError, API_URL } from '@/lib/api'
+import { spacing, radius, fontSize, fontWeight, shadow, type ThemeColors } from '@/components/ui/theme'
+import { useTheme, useThemedStyles } from '@/theme/ThemeContext'
 import { formatPrice } from '@/lib/utils'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import type { RootStackParamList } from '@/navigation/types'
+import { useMarkListingSold } from '@/hooks/useListings'
 
 type Nav = NativeStackNavigationProp<RootStackParamList>
 
@@ -24,22 +26,37 @@ interface MyListing {
   status: string
   condition: string
   views: number
+  featuredUntil?: string | null
   images: Array<{ url: string; thumbnailUrl: string | null }>
   createdAt: string
   publishedAt: string | null
 }
 
-const STATUS_COLOR: Record<string, string> = {
-  DRAFT:     '#9ca3af',
-  PUBLISHED: '#16a34a',
-  SOLD:      '#2563eb',
-  SUSPENDED: '#dc2626',
-  ARCHIVED:  '#6b7280',
+const BASE_URL = API_URL.replace('/api/v1', '')
+
+function resolveImageUri(url: string): string {
+  return url.startsWith('http') ? url : `${BASE_URL}${url}`
+}
+
+function getStatusConfig(colors: ThemeColors): Record<string, { color: string; bg: string; label: string; icon: keyof typeof Ionicons.glyphMap }> {
+  return {
+    DRAFT:          { color: colors.gray500,    bg: colors.gray100,     label: 'Draft',     icon: 'document-outline' },
+    PENDING_REVIEW: { color: colors.accentDark, bg: colors.accentLight, label: 'Reviewing', icon: 'time-outline' },
+    ACTIVE:         { color: colors.brand,      bg: colors.brandLight,  label: 'Live',      icon: 'checkmark-circle-outline' },
+    PUBLISHED:      { color: colors.brand,      bg: colors.brandLight,  label: 'Live',      icon: 'checkmark-circle-outline' },
+    SOLD:           { color: colors.blue700,    bg: colors.blue50,      label: 'Sold',      icon: 'bag-check-outline' },
+    REJECTED:       { color: colors.red500,     bg: colors.red50,       label: 'Rejected',  icon: 'close-circle-outline' },
+    SUSPENDED:      { color: colors.red500,     bg: colors.red50,       label: 'Suspended', icon: 'ban-outline' },
+    ARCHIVED:       { color: colors.gray500,    bg: colors.gray100,     label: 'Archived',  icon: 'archive-outline' },
+  }
 }
 
 export function MyListingsScreen() {
   const nav = useNavigation<Nav>()
+  const { colors } = useTheme()
+  const styles = useThemedStyles(makeStyles)
   const qc  = useQueryClient()
+  const soldMut = useMarkListingSold()
 
   const { data, isLoading, refetch, isRefetching } = useQuery({
     queryKey: ['listings', 'mine'],
@@ -80,32 +97,46 @@ export function MyListingsScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => nav.goBack()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={22} color={colors.gray700} />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>My Listings</Text>
-        <TouchableOpacity
-          style={styles.newBtn}
-          onPress={() => nav.navigate('CreateListing', {})}
-        >
-          <Ionicons name="add" size={22} color={colors.white} />
-        </TouchableOpacity>
+      {/* Green header */}
+      <View style={styles.greenHeader}>
+        <View style={styles.heroDeco} />
+        <View style={styles.headerRow}>
+          <TouchableOpacity style={styles.backBtn} onPress={() => nav.goBack()}>
+            <Ionicons name="arrow-back" size={22} color={colors.white} />
+          </TouchableOpacity>
+          <View style={styles.headerCenter}>
+            <Text style={styles.headerTitle}>My Listings</Text>
+            {data && data.length > 0 && (
+              <Text style={styles.headerSub}>{data.length} listing{data.length !== 1 ? 's' : ''}</Text>
+            )}
+          </View>
+          <TouchableOpacity
+            style={styles.newBtn}
+            onPress={() => nav.navigate('CreateListing', {})}
+          >
+            <Ionicons name="add" size={22} color={colors.brand} />
+          </TouchableOpacity>
+        </View>
       </View>
 
       {isLoading ? (
-        <ActivityIndicator size="large" color={colors.brand} style={styles.loader} />
+        <View style={styles.center}>
+          <ActivityIndicator size="large" color={colors.brand} />
+          <Text style={styles.loadingText}>Loading your listings…</Text>
+        </View>
       ) : !data || data.length === 0 ? (
-        <View style={styles.empty}>
-          <Ionicons name="bag-handle-outline" size={48} color={colors.gray300} />
+        <View style={styles.center}>
+          <View style={styles.emptyIconWrap}>
+            <Ionicons name="bag-handle-outline" size={40} color={colors.gray400} />
+          </View>
           <Text style={styles.emptyTitle}>No listings yet</Text>
-          <Text style={styles.emptyHint}>Tap + to create your first listing</Text>
+          <Text style={styles.emptyHint}>Create your first listing to start selling</Text>
           <TouchableOpacity
             style={styles.createBtn}
             onPress={() => nav.navigate('CreateListing', {})}
           >
-            <Text style={styles.createBtnText}>Create Listing</Text>
+            <Ionicons name="add-circle-outline" size={18} color={colors.white} />
+            <Text style={styles.createBtnText}>Create First Listing</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -115,165 +146,236 @@ export function MyListingsScreen() {
           contentContainerStyle={styles.list}
           onRefresh={refetch}
           refreshing={isRefetching}
-          renderItem={({ item }) => (
-            <View style={styles.card}>
-              {/* Title + status */}
-              <View style={styles.cardTop}>
-                <View style={styles.cardMain}>
-                  <Text style={styles.cardTitle} numberOfLines={2}>{item.title}</Text>
-                  <Text style={styles.cardPrice}>{formatPrice(item.price, item.currency)}</Text>
-                  <View style={styles.cardMeta}>
-                    <View style={[
-                      styles.statusBadge,
-                      { backgroundColor: (STATUS_COLOR[item.status] ?? '#9ca3af') + '22' },
-                    ]}>
-                      <Text style={[
-                        styles.statusText,
-                        { color: STATUS_COLOR[item.status] ?? '#9ca3af' },
-                      ]}>
-                        {item.status}
+          ItemSeparatorComponent={() => <View style={{ height: spacing.sm }} />}
+          renderItem={({ item }) => {
+            const statusMap = getStatusConfig(colors)
+            const statusCfg = statusMap[item.status] ?? statusMap['DRAFT']!
+            const rawImg = item.images[0]
+            const thumbUri = rawImg
+              ? resolveImageUri(rawImg.thumbnailUrl ?? rawImg.url)
+              : null
+
+            return (
+              <View style={styles.card}>
+                {/* Card body */}
+                <View style={styles.cardBody}>
+                  {/* Thumbnail */}
+                  <View style={styles.thumb}>
+                    {thumbUri ? (
+                      <Image source={{ uri: thumbUri }} style={styles.thumbImg} resizeMode="cover" />
+                    ) : (
+                      <View style={styles.thumbPlaceholder}>
+                        <Ionicons name="camera-outline" size={22} color={colors.gray300} />
+                      </View>
+                    )}
+                    {/* Status badge over thumb */}
+                    <View style={[styles.statusBadge, { backgroundColor: statusCfg.bg }]}>
+                      <Ionicons name={statusCfg.icon} size={8} color={statusCfg.color} />
+                      <Text style={[styles.statusText, { color: statusCfg.color }]}>
+                        {statusCfg.label}
                       </Text>
                     </View>
-                    <Text style={styles.viewsText}>
-                      {'  '}{item.views} views
-                    </Text>
+                  </View>
+
+                  {/* Info */}
+                  <View style={styles.cardInfo}>
+                    <Text style={styles.cardTitle} numberOfLines={2}>{item.title}</Text>
+                    <Text style={styles.cardPrice}>{formatPrice(item.price, item.currency)}</Text>
+                    <View style={styles.metaRow}>
+                      <Ionicons name="eye-outline" size={12} color={colors.gray400} />
+                      <Text style={styles.metaText}>{item.views} views</Text>
+                      {item.featuredUntil && new Date(item.featuredUntil) > new Date() && (
+                        <View style={styles.featuredTag}>
+                          <Ionicons name="star" size={10} color="#b45309" />
+                          <Text style={styles.featuredTagText}>Featured</Text>
+                        </View>
+                      )}
+                    </View>
                   </View>
                 </View>
-              </View>
 
-              {/* Actions */}
-              <View style={styles.cardActions}>
-                <TouchableOpacity
-                  style={styles.actionBtn}
-                  onPress={() => nav.navigate('ListingDetail', { slug: item.slug })}
-                >
-                  <Ionicons name="eye-outline" size={15} color={colors.gray500} />
-                  <Text style={styles.actionText}>View</Text>
-                </TouchableOpacity>
-
-                {item.status === 'DRAFT' && (
+                {/* Actions */}
+                <View style={styles.cardActions}>
                   <TouchableOpacity
-                    style={[styles.actionBtn, styles.actionPrimary]}
-                    onPress={() => publishMut.mutate(item.id)}
-                    disabled={publishMut.isPending}
+                    style={styles.actionChip}
+                    onPress={() => nav.navigate('ListingDetail', { slug: item.slug })}
                   >
-                    <Ionicons name="checkmark-circle-outline" size={15} color={colors.brand} />
-                    <Text style={[styles.actionText, { color: colors.brand }]}>Publish</Text>
+                    <Ionicons name="eye-outline" size={13} color={colors.gray500} />
+                    <Text style={styles.actionChipText}>View</Text>
                   </TouchableOpacity>
-                )}
 
-                {item.status === 'PUBLISHED' && (
                   <TouchableOpacity
-                    style={styles.actionBtn}
-                    onPress={() => unpublishMut.mutate(item.id)}
-                    disabled={unpublishMut.isPending}
+                    style={styles.actionChip}
+                    onPress={() => nav.navigate('EditListing', { id: item.id })}
                   >
-                    <Ionicons name="eye-off-outline" size={15} color={colors.gray500} />
-                    <Text style={styles.actionText}>Unpublish</Text>
+                    <Ionicons name="pencil-outline" size={13} color={colors.gray500} />
+                    <Text style={styles.actionChipText}>Edit</Text>
                   </TouchableOpacity>
-                )}
 
-                <TouchableOpacity
-                  style={[styles.actionBtn, styles.actionDanger]}
-                  onPress={() => confirmDelete(item.id, item.title)}
-                  disabled={deleteMut.isPending}
-                >
-                  <Ionicons name="trash-outline" size={15} color="#ef4444" />
-                  <Text style={[styles.actionText, { color: '#ef4444' }]}>Delete</Text>
-                </TouchableOpacity>
+                  {item.status === 'DRAFT' && (
+                    <TouchableOpacity
+                      style={[styles.actionChip, styles.chipGreen]}
+                      onPress={() => publishMut.mutate(item.id)}
+                      disabled={publishMut.isPending}
+                    >
+                      <Ionicons name="checkmark-circle-outline" size={13} color={colors.brand} />
+                      <Text style={[styles.actionChipText, { color: colors.brand }]}>Publish</Text>
+                    </TouchableOpacity>
+                  )}
+
+                  {(item.status === 'ACTIVE' || item.status === 'PUBLISHED') && (
+                    <>
+                      <TouchableOpacity
+                        style={[styles.actionChip, styles.chipGold]}
+                        onPress={() => nav.navigate('PromoteListing', { listingId: item.id, listingTitle: item.title })}
+                      >
+                        <Ionicons name="rocket-outline" size={13} color="#b45309" />
+                        <Text style={[styles.actionChipText, { color: '#b45309' }]}>
+                          {item.featuredUntil && new Date(item.featuredUntil) > new Date() ? 'Promoted' : 'Boost'}
+                        </Text>
+                      </TouchableOpacity>
+
+                      <TouchableOpacity
+                        style={styles.actionChip}
+                        onPress={() => unpublishMut.mutate(item.id)}
+                        disabled={unpublishMut.isPending}
+                      >
+                        <Ionicons name="eye-off-outline" size={13} color={colors.gray500} />
+                        <Text style={styles.actionChipText}>Unpublish</Text>
+                      </TouchableOpacity>
+
+                      <TouchableOpacity
+                        style={[styles.actionChip, styles.chipBlue]}
+                        onPress={() => soldMut.mutate(item.id)}
+                        disabled={soldMut.isPending}
+                      >
+                        <Ionicons name="checkmark-done-outline" size={13} color="#2563eb" />
+                        <Text style={[styles.actionChipText, { color: '#2563eb' }]}>Sold</Text>
+                      </TouchableOpacity>
+                    </>
+                  )}
+
+                  <TouchableOpacity
+                    style={[styles.actionChip, styles.chipRed]}
+                    onPress={() => confirmDelete(item.id, item.title)}
+                    disabled={deleteMut.isPending}
+                  >
+                    <Ionicons name="trash-outline" size={13} color="#dc2626" />
+                    <Text style={[styles.actionChipText, { color: '#dc2626' }]}>Delete</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
-            </View>
-          )}
+            )
+          }}
         />
       )}
     </SafeAreaView>
   )
 }
 
-const styles = StyleSheet.create({
-  safe:          { flex: 1, backgroundColor: colors.gray50 },
-  header:        {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: spacing.md,
-    backgroundColor: colors.white,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.gray200,
+const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
+  safe: { flex: 1, backgroundColor: colors.surface },
+
+  // Header
+  greenHeader: {
+    backgroundColor: colors.heroBg,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xl,
+    overflow: 'hidden',
+    borderBottomWidth: isDark ? 1 : 0,
+    borderBottomColor: colors.heroBorder,
   },
-  backBtn:       { padding: spacing.xs },
-  headerTitle:   {
-    flex: 1,
-    fontSize: fontSize.lg,
-    fontWeight: fontWeight.bold,
-    color: colors.gray900,
-    marginLeft: spacing.sm,
+  heroDeco: {
+    position: 'absolute', width: 200, height: 200, borderRadius: 100,
+    backgroundColor: colors.heroOverlay, top: -80, right: -60,
   },
-  newBtn:        {
-    width: 36,
-    height: 36,
-    borderRadius: radius.md,
-    backgroundColor: colors.brand,
-    alignItems: 'center',
-    justifyContent: 'center',
+  headerRow:   { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  backBtn:     { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
+  headerCenter:{ flex: 1 },
+  headerTitle: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.white },
+  headerSub:   { fontSize: fontSize.xs, color: 'rgba(255,255,255,0.75)', marginTop: 1 },
+  newBtn: {
+    width: 38, height: 38, borderRadius: radius.full,
+    backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center',
+    borderWidth: isDark ? 1 : 0, borderColor: colors.border,
+    ...shadow.sm,
   },
-  loader:        { marginTop: 60 },
-  empty:         {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.md,
-    padding: spacing['2xl'],
+
+  // States
+  center: {
+    flex: 1, alignItems: 'center', justifyContent: 'center',
+    gap: spacing.md, padding: spacing['2xl'],
   },
-  emptyTitle:    { fontSize: fontSize.lg, fontWeight: fontWeight.semibold, color: colors.gray500 },
-  emptyHint:     { fontSize: fontSize.sm, color: colors.gray400 },
-  createBtn:     {
-    backgroundColor: colors.brand,
-    borderRadius: radius.lg,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
-    marginTop: spacing.sm,
+  loadingText:  { fontSize: fontSize.sm, color: colors.gray500 },
+  emptyIconWrap:{
+    width: 80, height: 80, borderRadius: radius.full,
+    backgroundColor: colors.gray100, alignItems: 'center', justifyContent: 'center',
   },
-  createBtnText: { color: colors.white, fontWeight: fontWeight.bold },
-  list:          { padding: spacing.md, gap: spacing.sm, paddingBottom: spacing['3xl'] },
-  card:          {
-    backgroundColor: colors.white,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.gray200,
+  emptyTitle:   { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.gray700 },
+  emptyHint:    { fontSize: fontSize.sm, color: colors.gray500, textAlign: 'center' },
+  createBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
+    backgroundColor: colors.brand, borderRadius: radius.full,
+    paddingHorizontal: spacing.xl, paddingVertical: spacing.md, marginTop: spacing.sm,
   },
-  cardTop:       { flexDirection: 'row', gap: spacing.md },
-  cardMain:      { flex: 1, gap: 4 },
-  cardTitle:     {
-    fontSize: fontSize.sm,
-    fontWeight: fontWeight.semibold,
-    color: colors.gray900,
-    lineHeight: 18,
+  createBtnText: { color: colors.white, fontWeight: fontWeight.bold, fontSize: fontSize.sm },
+
+  // List
+  list: { padding: spacing.md, paddingBottom: spacing['4xl'] },
+
+  // Card
+  card: {
+    backgroundColor: colors.card, borderRadius: radius.xl,
+    borderWidth: isDark ? 1 : 0, borderColor: colors.borderSubtle,
+    overflow: 'hidden', ...shadow.sm,
   },
-  cardPrice:     { fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.brand },
-  cardMeta:      { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: 2 },
-  statusBadge:   { paddingHorizontal: 7, paddingVertical: 2, borderRadius: radius.full },
-  statusText:    { fontSize: 10, fontWeight: fontWeight.bold },
-  viewsText:     { fontSize: fontSize.xs, color: colors.gray400 },
-  cardActions:   {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginTop: spacing.md,
-    paddingTop: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.gray100,
-    flexWrap: 'wrap',
-  },
-  actionBtn:     {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.md,
+  cardBody: { flexDirection: 'row', gap: spacing.md, padding: spacing.md },
+
+  // Thumbnail
+  thumb: { position: 'relative', width: 80, height: 80 },
+  thumbImg: {
+    width: 80, height: 80, borderRadius: radius.lg,
     backgroundColor: colors.gray100,
   },
-  actionPrimary: { backgroundColor: colors.brandLight },
-  actionDanger:  { backgroundColor: '#fef2f2' },
-  actionText:    { fontSize: fontSize.xs, color: colors.gray500, fontWeight: fontWeight.medium },
+  thumbPlaceholder: {
+    width: 80, height: 80, borderRadius: radius.lg,
+    backgroundColor: colors.gray100, alignItems: 'center', justifyContent: 'center',
+  },
+  statusBadge: {
+    position: 'absolute', bottom: 4, left: 0, right: 0,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
+    gap: 3, paddingVertical: 2, borderRadius: radius.sm, marginHorizontal: 4,
+  },
+  statusText: { fontSize: 9, fontWeight: fontWeight.bold },
+
+  // Card info
+  cardInfo:  { flex: 1, gap: 4, justifyContent: 'center' },
+  cardTitle: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.gray900, lineHeight: 18 },
+  cardPrice: { fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.brand },
+  metaRow:   { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  metaText:  { fontSize: fontSize.xs, color: colors.gray400 },
+
+  // Action chips
+  cardActions: {
+    flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs,
+    paddingHorizontal: spacing.md, paddingBottom: spacing.md,
+    borderTopWidth: 1, borderTopColor: colors.gray100, paddingTop: spacing.sm,
+  },
+  actionChip: {
+    flexDirection: 'row', alignItems: 'center', gap: 4,
+    paddingHorizontal: spacing.sm, paddingVertical: 5,
+    borderRadius: radius.full, backgroundColor: colors.gray100,
+  },
+  actionChipText: { fontSize: fontSize.xs, color: colors.gray500, fontWeight: fontWeight.medium },
+  chipGreen:  { backgroundColor: colors.brandLight },
+  chipBlue:   { backgroundColor: colors.blue50 },
+  chipGold:   { backgroundColor: colors.accentLight },
+  chipRed:    { backgroundColor: colors.red50 },
+  featuredTag: {
+    flexDirection: 'row', alignItems: 'center', gap: 3,
+    backgroundColor: colors.accentLight, paddingHorizontal: 6, paddingVertical: 1,
+    borderRadius: radius.full, marginLeft: 6,
+  },
+  featuredTagText: { fontSize: 10, fontWeight: fontWeight.bold, color: colors.accentDark },
 })

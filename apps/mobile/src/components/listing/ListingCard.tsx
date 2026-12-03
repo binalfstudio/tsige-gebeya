@@ -4,13 +4,30 @@ import { useNavigation } from '@react-navigation/native'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import type { RootStackParamList } from '@/navigation/types'
 import { Ionicons } from '@expo/vector-icons'
-import { colors, spacing, radius, fontSize, fontWeight } from '@/components/ui/theme'
-import { ConditionBadge } from '@/components/ui/Badge'
+import { spacing, radius, fontSize, fontWeight, shadow, type ThemeColors } from '@/components/ui/theme'
+import { useTheme, useThemedStyles } from '@/theme/ThemeContext'
 import { formatPrice, timeAgo, getPrimaryImage } from '@/lib/utils'
 import type { ListingCard as ListingCardType } from '@/hooks/useListings'
+import { API_URL } from '@/lib/api'
+
+/** Resolve relative image paths (/uploads/...) to full backend URLs. */
+const BASE_URL = API_URL.replace('/api/v1', '')
+function resolveImageUri(raw: string | null): string | null {
+  if (!raw) return null
+  if (raw.startsWith('http://') || raw.startsWith('https://')) return raw
+  return `${BASE_URL}${raw}`
+}
+
+const CONDITION_LABELS: Record<string, string> = {
+  NEW:       'New',
+  LIKE_NEW:  'Like New',
+  GOOD:      'Good',
+  FAIR:      'Fair',
+  FOR_PARTS: 'For Parts',
+}
 
 interface Props {
-  listing:     ListingCardType
+  listing:      ListingCardType
   isFavorited?: boolean
   onFavorite?:  (id: string) => void
   compact?:     boolean
@@ -19,90 +36,247 @@ interface Props {
 type Nav = NativeStackNavigationProp<RootStackParamList>
 
 export function ListingCard({ listing, isFavorited, onFavorite, compact }: Props) {
-  const nav   = useNavigation<Nav>()
-  const image = getPrimaryImage(listing.images)
+  const nav        = useNavigation<Nav>()
+  const { colors, isDark } = useTheme()
+  const styles     = useThemedStyles(makeStyles)
+  const rawImage   = getPrimaryImage(listing.images)
+  const imageUri   = resolveImageUri(rawImage)
   const isFeatured = listing.featuredUntil && new Date(listing.featuredUntil) > new Date()
+  const condLabel  = CONDITION_LABELS[listing.condition]
 
   return (
     <TouchableOpacity
       onPress={() => nav.navigate('ListingDetail', { slug: listing.slug })}
-      activeOpacity={0.85}
-      style={[styles.card, compact && styles.compact]}
+      activeOpacity={0.88}
+      style={[styles.card, compact && styles.compact, shadow.sm]}
     >
-      {/* Image */}
+      {/* Image area — kept clean without overlaid price tags */}
       <View style={styles.imgWrap}>
-        {image ? (
-          <Image source={{ uri: image }} style={styles.img} resizeMode="cover" />
+        {imageUri ? (
+          <Image source={{ uri: imageUri }} style={[styles.img, compact && styles.imgCompact]} resizeMode="cover" />
         ) : (
-          <View style={[styles.img, styles.imgPlaceholder]}>
-            <Ionicons name="image-outline" size={26} color={colors.gray300} />
+          <View style={[styles.img, compact && styles.imgCompact, styles.imgPlaceholder]}>
+            <View style={styles.noImgIcon}>
+              <Ionicons name="image-outline" size={24} color={colors.gray400} />
+            </View>
+            <Text style={styles.noImgText}>No Photo</Text>
           </View>
         )}
-        {isFeatured && (
+
+        {/* Top-left badge: Featured or Condition */}
+        {isFeatured ? (
           <View style={styles.featuredBadge}>
-            <Text style={styles.featuredText}>Featured</Text>
+            <Ionicons name="star" size={9} color={isDark ? colors.gold : '#92400E'} />
+            <Text style={styles.featuredText}>FEATURED</Text>
           </View>
-        )}
-        {onFavorite && (
-          <TouchableOpacity
-            onPress={() => onFavorite(listing.id)}
-            style={[styles.favBtn, isFavorited && styles.favBtnActive]}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          >
-            <Ionicons
-              name={isFavorited ? 'heart' : 'heart-outline'}
-              size={16}
-              color={isFavorited ? colors.white : colors.gray500}
-            />
-          </TouchableOpacity>
-        )}
+        ) : condLabel ? (
+          <View style={styles.condBadge}>
+            <Text style={styles.condText}>{condLabel}</Text>
+          </View>
+        ) : null}
+
+        {/* Top-right Favourite button */}
+        <TouchableOpacity
+          onPress={() => onFavorite?.(listing.id)}
+          style={[styles.favBtn, isFavorited && styles.favBtnActive]}
+          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+          activeOpacity={0.7}
+        >
+          <Ionicons
+            name={isFavorited ? 'heart' : 'heart-outline'}
+            size={15}
+            color={isFavorited ? colors.white : (isDark ? colors.text : colors.gray700)}
+          />
+        </TouchableOpacity>
       </View>
 
-      {/* Body */}
+      {/* Structured Card Body */}
       <View style={styles.body}>
-        <Text style={styles.price}>
-          {formatPrice(listing.price, listing.currency)}
-          {listing.isNegotiable && <Text style={styles.negotiable}> · Neg.</Text>}
-        </Text>
-        <Text style={styles.title} numberOfLines={2}>{listing.title}</Text>
-        <View style={styles.meta}>
-          <View style={styles.location}>
-            <Ionicons name="location-outline" size={10} color={colors.gray400} />
-            <Text style={styles.locationText} numberOfLines={1}>{listing.location.name}</Text>
-          </View>
-          <ConditionBadge condition={listing.condition} />
+        {/* Price + Negotiable row */}
+        <View style={styles.priceRow}>
+          <Text style={styles.priceText} numberOfLines={1}>
+            {formatPrice(listing.price, listing.currency)}
+          </Text>
+          {listing.isNegotiable && (
+            <View style={styles.negPill}>
+              <Text style={styles.negText}>Neg.</Text>
+            </View>
+          )}
         </View>
-        <View style={styles.footer}>
-          <Text style={styles.time}>{timeAgo(listing.createdAt)}</Text>
-          <View style={styles.views}>
-            <Ionicons name="eye-outline" size={10} color={colors.gray400} />
-            <Text style={styles.viewsText}>{listing.views}</Text>
+
+        {/* Title */}
+        <Text style={styles.title} numberOfLines={2}>{listing.title}</Text>
+
+        {/* Footer metadata */}
+        <View style={styles.metaRow}>
+          <View style={styles.locationRow}>
+            <Ionicons name="location-sharp" size={11} color={colors.brand} />
+            <Text style={styles.locationText} numberOfLines={1}>
+              {listing.location?.name ?? 'Ethiopia'}
+            </Text>
           </View>
+          <Text style={styles.timeText}>
+            {timeAgo(listing.createdAt ?? (listing as any)?.publishedAt)}
+          </Text>
         </View>
       </View>
     </TouchableOpacity>
   )
 }
 
-const styles = StyleSheet.create({
-  card:        { backgroundColor: colors.white, borderRadius: radius.lg, overflow: 'hidden', borderWidth: 1, borderColor: colors.gray200 },
-  compact:     { width: 160 },
-  imgWrap:     { position: 'relative' },
-  img:         { width: '100%', height: 140, backgroundColor: colors.gray100 },
-  imgPlaceholder: { alignItems: 'center', justifyContent: 'center' },
-  featuredBadge: { position: 'absolute', top: 6, left: 6, backgroundColor: colors.accent, paddingHorizontal: 6, paddingVertical: 2, borderRadius: radius.sm },
-  featuredText:  { fontSize: 9, fontWeight: fontWeight.bold, color: colors.white },
-  favBtn:      { position: 'absolute', top: 6, right: 6, width: 28, height: 28, borderRadius: radius.full, backgroundColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center' },
-  favBtnActive:{ backgroundColor: colors.red500 },
-  body:        { padding: spacing.sm + 2 },
-  price:       { fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.brand, marginBottom: 2 },
-  negotiable:  { fontSize: fontSize.xs, fontWeight: fontWeight.normal, color: colors.gray400 },
-  title:       { fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.gray900, lineHeight: 18, marginBottom: 5 },
-  meta:        { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 },
-  location:    { flexDirection: 'row', alignItems: 'center', gap: 2, flex: 1 },
-  locationText:{ fontSize: fontSize.xs, color: colors.gray400, flex: 1 },
-  footer:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 4, borderTopWidth: 1, borderTopColor: colors.gray100, marginTop: 2 },
-  time:        { fontSize: fontSize.xs, color: colors.gray400 },
-  views:       { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  viewsText:   { fontSize: fontSize.xs, color: colors.gray400 },
+const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
+  card: {
+    backgroundColor: colors.card,
+    borderRadius: radius.xl,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+  },
+  compact: {
+    width: 184,
+  },
+
+  imgWrap: {
+    position: 'relative',
+    backgroundColor: colors.gray100,
+  },
+  img: {
+    width: '100%',
+    height: 148,
+    backgroundColor: colors.gray100,
+  },
+  imgCompact: {
+    height: 136,
+  },
+  imgPlaceholder: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  noImgIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.full,
+    backgroundColor: colors.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  noImgText: {
+    fontSize: 11,
+    color: colors.gray400,
+    fontWeight: fontWeight.medium,
+  },
+
+  featuredBadge: {
+    position: 'absolute',
+    top: spacing.sm,
+    left: spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    backgroundColor: isDark ? colors.goldLight : '#FEF3C7',
+    borderWidth: 1,
+    borderColor: isDark ? colors.goldDark : '#FDE68A',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: radius.full,
+  },
+  featuredText: {
+    fontSize: 9,
+    fontWeight: fontWeight.extrabold,
+    color: isDark ? colors.gold : '#92400E',
+    letterSpacing: 0.4,
+  },
+  condBadge: {
+    position: 'absolute',
+    top: spacing.sm,
+    left: spacing.sm,
+    backgroundColor: isDark ? 'rgba(0, 0, 0, 0.72)' : 'rgba(17, 24, 39, 0.65)',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: radius.full,
+  },
+  condText: {
+    fontSize: 9,
+    fontWeight: fontWeight.bold,
+    color: colors.white,
+  },
+
+  favBtn: {
+    position: 'absolute',
+    top: spacing.sm,
+    right: spacing.sm,
+    width: 30,
+    height: 30,
+    borderRadius: radius.full,
+    backgroundColor: isDark ? 'rgba(17, 19, 22, 0.85)' : 'rgba(255,255,255,0.95)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 10,
+    ...shadow.sm,
+  },
+  favBtnActive: {
+    backgroundColor: colors.red500,
+  },
+
+  body: {
+    padding: spacing.md,
+    gap: 5,
+  },
+  priceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 6,
+  },
+  priceText: {
+    fontSize: fontSize.base,
+    fontWeight: fontWeight.extrabold,
+    color: colors.brand,
+    flexShrink: 1,
+  },
+  negPill: {
+    backgroundColor: colors.brandLight,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: radius.xs,
+  },
+  negText: {
+    fontSize: 9,
+    fontWeight: fontWeight.bold,
+    color: isDark ? colors.brand : colors.brandDark,
+  },
+  title: {
+    fontSize: 13,
+    fontWeight: fontWeight.semibold,
+    color: colors.gray900,
+    lineHeight: 18,
+    minHeight: 36,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: 6,
+    marginTop: 2,
+    borderTopWidth: 1,
+    borderTopColor: colors.gray100,
+    gap: 6,
+  },
+  locationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    flex: 1,
+  },
+  locationText: {
+    fontSize: 11,
+    color: colors.gray500,
+    flex: 1,
+  },
+  timeText: {
+    fontSize: 10,
+    color: colors.gray400,
+    fontWeight: fontWeight.medium,
+  },
 })

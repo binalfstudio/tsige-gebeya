@@ -98,12 +98,25 @@ const LISTING_CARD_SELECT = {
   publishedAt: true,
   createdAt: true,
   images: {
-    where: { isPrimary: true },
     select: { url: true, thumbnailUrl: true },
+    orderBy: [
+      { isPrimary: 'desc' as const },
+      { sortOrder: 'asc' as const },
+    ] as Array<{ isPrimary?: 'asc' | 'desc'; sortOrder?: 'asc' | 'desc' }>,
     take: 1,
   },
   category: { select: { id: true, name: true, nameAm: true, slug: true } },
   location: { select: { id: true, name: true, nameAm: true, slug: true } },
+}
+
+// ── Helper: resolve a categoryId to itself + all child IDs ────
+// Ensures browsing a root category also returns sub-category listings.
+async function resolveCategoryIds(categoryId: string): Promise<string[]> {
+  const children = await prisma.category.findMany({
+    where: { parentId: categoryId, isActive: true },
+    select: { id: true },
+  })
+  return [categoryId, ...children.map((c) => c.id)]
 }
 
 // ── Helpers ───────────────────────────────────────────────────
@@ -256,13 +269,19 @@ export async function browseListings(params: ListingQueryParams) {
   const limit = Math.min(params.limit ?? 20, 100)
   const skip = (page - 1) * limit
 
+  // Resolve categoryId → include root + all children so browsing
+  // "Electronics" also returns "Phones & Tablets", "Computers" etc.
+  const categoryIds = params.categoryId
+    ? await resolveCategoryIds(params.categoryId)
+    : null
+
   const where: Prisma.ListingWhereInput = {
     status: ListingStatus.ACTIVE,
-    ...(params.categoryId && { categoryId: params.categoryId }),
+    ...(categoryIds  && { categoryId: { in: categoryIds } }),
     ...(params.locationId && { locationId: params.locationId }),
-    ...(params.sellerId && { sellerId: params.sellerId }),
-    ...(params.condition && { condition: params.condition }),
-    ...(params.featured && { featuredUntil: { gt: new Date() } }),
+    ...(params.sellerId   && { sellerId: params.sellerId }),
+    ...(params.condition  && { condition: params.condition }),
+    ...(params.featured   && { featuredUntil: { gt: new Date() } }),
     price: {
       ...(params.minPrice !== undefined && { gte: params.minPrice }),
       ...(params.maxPrice !== undefined && { lte: params.maxPrice }),

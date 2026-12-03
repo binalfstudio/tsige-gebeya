@@ -19,6 +19,12 @@ import { MyListingsPage }          from '@/pages/dashboard/MyListingsPage'
 import { CreateEditListingPage }   from '@/pages/dashboard/CreateEditListingPage'
 import { BecomeSellerPage }        from '@/pages/dashboard/BecomeSellerPage'
 import { FavoritesPage }           from '@/pages/dashboard/FavoritesPage'
+import { OrdersPage }             from '@/pages/dashboard/OrdersPage'
+import { OrderDetailPage }        from '@/pages/dashboard/OrderDetailPage'
+import { CheckoutPage }           from '@/pages/dashboard/CheckoutPage'
+
+// ── Admin pages ───────────────────────────────────────────────
+import { AdminDashboardPage }     from '@/pages/admin/AdminDashboardPage'
 
 // ── Messages pages ────────────────────────────────────────────
 import { ConversationsPage } from '@/pages/messages/ConversationsPage'
@@ -48,6 +54,10 @@ const router = createBrowserRouter([
       { path: 'listings/:slug', element: <ListingDetailPage /> },
       { path: 'sellers/:id',    element: <SellerProfilePage /> },
       {
+        path: 'checkout/:listingId',
+        element: <ProtectedRoute><CheckoutPage /></ProtectedRoute>,
+      },
+      {
         path: 'favorites',
         element: <ProtectedRoute><FavoritesPage /></ProtectedRoute>,
       },
@@ -76,9 +86,17 @@ const router = createBrowserRouter([
       { path: 'listings',          element: <MyListingsPage /> },
       { path: 'listings/new',      element: <ProtectedRoute requireSeller><CreateEditListingPage /></ProtectedRoute> },
       { path: 'listings/:id/edit', element: <ProtectedRoute requireSeller><CreateEditListingPage /></ProtectedRoute> },
+      { path: 'orders',            element: <OrdersPage /> },
+      { path: 'orders/:id',        element: <OrderDetailPage /> },
       { path: 'become-seller',     element: <BecomeSellerPage /> },
       { path: 'profile',           element: <DashboardOverviewPage /> },
     ],
+  },
+
+  // Admin Dashboard — protected (ADMIN, SUPER_ADMIN)
+  {
+    path: '/admin',
+    element: <ProtectedRoute requireAdmin><AdminDashboardPage /></ProtectedRoute>,
   },
 ])
 

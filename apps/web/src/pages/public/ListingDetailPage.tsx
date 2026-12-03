@@ -3,17 +3,19 @@ import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
   MapPin, Eye, Heart, Share2, Flag, ChevronLeft, ChevronRight,
-  MessageSquare, ShieldCheck, Star, Calendar, Tag, AlertCircle,
+  MessageSquare, ShieldCheck, Star, Calendar, Tag, AlertCircle, ShoppingBag,
 } from 'lucide-react'
 import { useListing } from '@/hooks/useListings'
 import { useToggleFavorite } from '@/hooks/useFavorites'
 import { useRelatedListings } from '@/hooks/useSearch'
 import { useMe } from '@/hooks/useAuth'
+import { useStartConversation } from '@/hooks/useMessages'
 import { PageSpinner } from '@/components/ui/Spinner'
 import { ConditionBadge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { ListingCard } from '@/components/listing/ListingCard'
-import { formatPrice, timeAgo } from '@/lib/utils'
+import { api, getApiError } from '@/lib/api'
+import { formatPrice, timeAgo, resolveMediaUrl } from '@/lib/utils'
 import { cn } from '@/lib/utils'
 
 export function ListingDetailPage() {
@@ -26,7 +28,14 @@ export function ListingDetailPage() {
   const { data: listing, isLoading, isError } = useListing(slug ?? '')
   const { data: related } = useRelatedListings(listing?.id ?? '')
   const { addMutation, removeMutation } = useToggleFavorite()
+  const startConv = useStartConversation()
   const [imgIndex, setImgIndex] = useState(0)
+  const [contactLoading, setContactLoading] = useState(false)
+  const [showReportModal, setShowReportModal] = useState(false)
+  const [reportReason, setReportReason] = useState('PROHIBITED_ITEM')
+  const [reportDetails, setReportDetails] = useState('')
+  const [reportSubmitting, setReportSubmitting] = useState(false)
+  const [reportFeedback, setReportFeedback] = useState<{ ok: boolean; msg: string } | null>(null)
 
   if (isLoading) return <PageSpinner />
   if (isError || !listing) {
@@ -54,10 +63,62 @@ export function ListingDetailPage() {
     else addMutation.mutate(listing.id)
   }
 
+  function handleContact() {
+    if (!listing) return
+    if (!me) { navigate('/auth/login', { state: { from: window.location.pathname } }); return }
+    // Prevent messaging yourself
+    if (me.id === listing.sellerId) {
+      alert("This is your own listing — you can't message yourself.")
+      return
+    }
+    setContactLoading(true)
+    startConv.mutate(
+      {
+        recipientId: listing.sellerId,
+        listingId:   listing.id,
+        message:     `Hi, I'm interested in your listing: ${listing.title}`,
+      },
+      {
+        onSuccess: (data) => navigate(`/conversations/${data.conversation.id}`),
+        onError: (err) => {
+          console.error('Failed to start conversation:', err)
+          alert('Could not start conversation. Please try again.')
+        },
+        onSettled: () => setContactLoading(false),
+      },
+    )
+  }
+
   function handleShare() {
     if (!listing) return
     void navigator.share?.({ title: listing.title, url: window.location.href })
       .catch(() => void navigator.clipboard?.writeText(window.location.href))
+  }
+
+  function openReportModal() {
+    if (!me) { navigate('/auth/login', { state: { from: window.location.pathname } }); return }
+    setReportFeedback(null)
+    setShowReportModal(true)
+  }
+
+  async function handleSubmitReport(e: React.FormEvent) {
+    e.preventDefault()
+    if (!listing) return
+    setReportSubmitting(true)
+    setReportFeedback(null)
+    try {
+      await api.post('/reports', {
+        listingId: listing.id,
+        reason: reportReason,
+        details: reportDetails.trim() || undefined,
+      })
+      setReportFeedback({ ok: true, msg: 'Thank you. Your report has been submitted for review.' })
+      setReportDetails('')
+    } catch (err) {
+      setReportFeedback({ ok: false, msg: getApiError(err).message })
+    } finally {
+      setReportSubmitting(false)
+    }
   }
 
   return (
@@ -82,7 +143,7 @@ export function ListingDetailPage() {
             <div className="bg-white rounded-2xl border border-gray-100 shadow-card overflow-hidden">
               <div className="relative bg-gray-100 aspect-[4/3]">
                 {images.length > 0 ? (
-                  <img src={images[imgIndex]?.url ?? ''} alt={title} className="w-full h-full object-contain" />
+                  <img src={resolveMediaUrl(images[imgIndex]?.url)} alt={title} className="w-full h-full object-contain" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center">
                     <span className="text-6xl opacity-30">📷</span>
@@ -116,7 +177,7 @@ export function ListingDetailPage() {
                     <button key={i} onClick={() => setImgIndex(i)}
                       className={cn('shrink-0 w-16 h-16 rounded-xl overflow-hidden border-2 transition-all',
                         i === imgIndex ? 'border-accent-500 shadow-md' : 'border-transparent opacity-60 hover:opacity-100')}>
-                      <img src={img.thumbnailUrl ?? img.url} alt="" className="w-full h-full object-cover" />
+                      <img src={resolveMediaUrl(img.thumbnailUrl ?? img.url)} alt="" className="w-full h-full object-cover" />
                     </button>
                   ))}
                 </div>
@@ -203,9 +264,17 @@ export function ListingDetailPage() {
               </div>
 
               <div className="space-y-2.5">
-                <Button size="lg" className="w-full bg-accent-500 hover:bg-accent-600 text-white">
+                <Button size="lg" className="w-full bg-accent-500 hover:bg-accent-600 text-white"
+                  loading={contactLoading} onClick={handleContact}>
                   <MessageSquare size={16} /> {t('listing.contact')}
                 </Button>
+                {me && me.id !== listing.sellerId && (
+                  <Link to={`/checkout/${listing.id}`} className="block">
+                    <Button size="lg" variant="dark" className="w-full">
+                      <ShoppingBag size={16} /> Buy Now
+                    </Button>
+                  </Link>
+                )}
                 <div className="grid grid-cols-3 gap-2">
                   <Button
                     variant={listing.isFavorited ? 'dark' : 'secondary'}
@@ -220,7 +289,12 @@ export function ListingDetailPage() {
                     <Share2 size={15} />
                     <span className="text-[10px]">Share</span>
                   </Button>
-                  <Button variant="ghost" size="md" className="flex-col gap-1 h-14 text-red-400 hover:text-red-600 hover:bg-red-50">
+                  <Button
+                    variant="ghost"
+                    size="md"
+                    onClick={openReportModal}
+                    className="flex-col gap-1 h-14 text-red-400 hover:text-red-600 hover:bg-red-50"
+                  >
                     <Flag size={15} />
                     <span className="text-[10px]">Report</span>
                   </Button>
@@ -229,32 +303,60 @@ export function ListingDetailPage() {
             </div>
 
             {/* Seller card */}
-            {seller && (
-              <div className="bg-white rounded-2xl border border-gray-100 shadow-card p-5">
-                <Link to={`/sellers/${seller.id}`} className="flex items-center gap-3 mb-4 hover:opacity-90 transition-opacity group">
-                  {seller.logoUrl ? (
-                    <img src={seller.logoUrl} alt="" className="w-12 h-12 rounded-xl object-cover border border-gray-100" />
-                  ) : (
-                    <div className="w-12 h-12 rounded-xl bg-accent-50 flex items-center justify-center text-accent-600 font-extrabold text-xl border border-accent-100">
-                      {seller.businessName[0]}
+            <div className="bg-white rounded-2xl border border-gray-100 shadow-card p-5">
+              {seller ? (
+                <>
+                  <Link to={`/sellers/${seller.id}`} className="flex items-center gap-3 mb-4 hover:opacity-90 transition-opacity group">
+                    {seller.logoUrl ? (
+                      <img src={resolveMediaUrl(seller.logoUrl)} alt="" className="w-12 h-12 rounded-xl object-cover border border-gray-100" />
+                    ) : (
+                      <div className="w-12 h-12 rounded-xl bg-accent-50 flex items-center justify-center text-accent-600 font-extrabold text-xl border border-accent-100">
+                        {seller.businessName[0]}
+                      </div>
+                    )}
+                    <div>
+                      <div className="flex items-center gap-1.5">
+                        <p className="font-bold text-gray-900 text-sm group-hover:text-accent-600 transition-colors">{seller.businessName}</p>
+                        {seller.isVerified && <ShieldCheck size={13} className="text-accent-500" />}
+                      </div>
+                      <div className="flex items-center gap-1 mt-0.5">
+                        <Star size={11} className="text-amber-400 fill-amber-400" />
+                        <span className="text-xs text-gray-500">{Number(seller.rating).toFixed(1)}</span>
+                      </div>
                     </div>
-                  )}
-                  <div>
-                    <div className="flex items-center gap-1.5">
-                      <p className="font-bold text-gray-900 text-sm group-hover:text-accent-600 transition-colors">{seller.businessName}</p>
-                      {seller.isVerified && <ShieldCheck size={13} className="text-accent-500" />}
-                    </div>
-                    <div className="flex items-center gap-1 mt-0.5">
-                      <Star size={11} className="text-amber-400 fill-amber-400" />
-                      <span className="text-xs text-gray-500">{Number(seller.rating).toFixed(1)}</span>
-                    </div>
+                  </Link>
+                  <div className="flex gap-2">
+                    <Link to={`/sellers/${seller.id}`} className="flex-1">
+                      <Button variant="secondary" size="sm" className="w-full">View Store</Button>
+                    </Link>
+                    {me && me.id !== listing.sellerId && (
+                      <Button
+                        size="sm"
+                        className="flex-1 bg-accent-500 hover:bg-accent-600 text-white"
+                        loading={contactLoading}
+                        onClick={handleContact}
+                      >
+                        <MessageSquare size={13} /> Message
+                      </Button>
+                    )}
                   </div>
-                </Link>
-                <Link to={`/sellers/${seller.id}`}>
-                  <Button variant="secondary" size="sm" className="w-full">View Store</Button>
-                </Link>
-              </div>
-            )}
+                </>
+              ) : (
+                <div className="text-center py-2">
+                  <p className="text-sm text-gray-400 mb-3">Seller profile not available</p>
+                  {me && me.id !== listing.sellerId && (
+                    <Button
+                      size="sm"
+                      className="w-full bg-accent-500 hover:bg-accent-600 text-white"
+                      loading={contactLoading}
+                      onClick={handleContact}
+                    >
+                      <MessageSquare size={13} /> Contact Seller
+                    </Button>
+                  )}
+                </div>
+              )}
+            </div>
 
             {/* Safety tip */}
             <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4">
@@ -282,6 +384,55 @@ export function ListingDetailPage() {
           </section>
         )}
       </div>
+
+      {/* Report Modal */}
+      {showReportModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+            <h3 className="text-lg font-bold text-gray-900 mb-1">Report Listing</h3>
+            <p className="text-xs text-gray-500 mb-4">Help us keep Tsige Gebeya safe and trustworthy.</p>
+            <form onSubmit={(e) => void handleSubmitReport(e)} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Reason</label>
+                <select
+                  value={reportReason}
+                  onChange={(e) => setReportReason(e.target.value)}
+                  className="w-full rounded-xl border border-gray-200 px-3 py-2 text-sm"
+                >
+                  <option value="PROHIBITED_ITEM">Prohibited Item</option>
+                  <option value="SPAM">Spam</option>
+                  <option value="DUPLICATE">Duplicate Listing</option>
+                  <option value="FRAUDULENT">Fraudulent / Scam</option>
+                  <option value="INAPPROPRIATE_CONTENT">Inappropriate Content</option>
+                  <option value="WRONG_CATEGORY">Wrong Category</option>
+                  <option value="OTHER">Other</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Additional Details (optional)</label>
+                <textarea
+                  rows={3}
+                  value={reportDetails}
+                  onChange={(e) => setReportDetails(e.target.value)}
+                  placeholder="Share any context that helps our moderators…"
+                  className="w-full rounded-xl border border-gray-200 p-2.5 text-sm"
+                />
+              </div>
+              {reportFeedback && (
+                <p className={`text-xs font-medium px-3 py-2 rounded-lg ${reportFeedback.ok ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'}`}>
+                  {reportFeedback.msg}
+                </p>
+              )}
+              <div className="flex justify-end gap-2">
+                <Button type="button" variant="ghost" onClick={() => setShowReportModal(false)}>Close</Button>
+                {!reportFeedback?.ok && (
+                  <Button type="submit" loading={reportSubmitting}>Submit Report</Button>
+                )}
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

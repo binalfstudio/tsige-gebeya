@@ -8,10 +8,14 @@ import { useMutation } from '@tanstack/react-query'
 import { api, getApiError } from '@/lib/api'
 import { Button } from '@/components/ui/Button'
 import { Input }  from '@/components/ui/Input'
-import { colors, spacing, radius, fontSize, fontWeight } from '@/components/ui/theme'
+import { BrandLogo } from '@/components/ui/BrandLogo'
+import { spacing, radius, fontSize, fontWeight, type ThemeColors } from '@/components/ui/theme'
+import { useTheme, useThemedStyles } from '@/theme/ThemeContext'
 import type { AuthStackProps } from '@/navigation/types'
 
 export function ForgotPasswordScreen({ navigation }: AuthStackProps<'ForgotPassword'>) {
+  const { colors } = useTheme()
+  const styles = useThemedStyles(makeStyles)
   const [identifier, setIdentifier] = useState('')
 
   const forgot = useMutation({
@@ -42,9 +46,7 @@ export function ForgotPasswordScreen({ navigation }: AuthStackProps<'ForgotPassw
         </TouchableOpacity>
 
         <View style={styles.header}>
-          <View style={styles.logoCircle}>
-            <Ionicons name="lock-open-outline" size={28} color={colors.white} />
-          </View>
+          <BrandLogo height={48} variant="plain" style={styles.logoBadge} />
           <Text style={styles.title}>Forgot Password?</Text>
           <Text style={styles.subtitle}>
             Enter your email address and we'll send you a link to reset your password.
@@ -86,8 +88,8 @@ export function ForgotPasswordScreen({ navigation }: AuthStackProps<'ForgotPassw
   )
 }
 
-const styles = StyleSheet.create({
-  flex:       { flex: 1, backgroundColor: colors.white },
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
+  flex:       { flex: 1, backgroundColor: colors.surface },
   container:  { flexGrow: 1, padding: spacing['2xl'], paddingTop: spacing['3xl'] },
   closeBtn:   { marginBottom: spacing.lg },
   header:     { alignItems: 'center', marginBottom: spacing['3xl'] },
@@ -100,6 +102,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: spacing.lg,
   },
+  logoBadge:  { marginBottom: spacing.lg, alignSelf: 'center' },
   title:      { fontSize: fontSize['2xl'], fontWeight: fontWeight.bold, color: colors.gray900 },
   subtitle:   {
     fontSize: fontSize.sm,

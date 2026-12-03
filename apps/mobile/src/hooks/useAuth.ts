@@ -68,6 +68,7 @@ export function useRegister() {
     mutationFn: async (input: {
       email?: string; phone?: string; password: string
       firstName: string; lastName: string; preferredLanguage?: string
+      role?: 'BUYER' | 'SELLER'; businessName?: string
     }) => {
       const { data } = await api.post<{ data: { userId: string } }>('/auth/register', input)
       return data.data
@@ -105,4 +106,12 @@ export function useLogout() {
 
 export function useIsSeller(user?: User | null): boolean {
   return user?.roles.includes('SELLER') ?? false
+}
+
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: async (input: { currentPassword: string; newPassword: string }) => {
+      await api.post('/users/me/change-password', input)
+    },
+  })
 }

@@ -45,6 +45,10 @@ export interface RegisterInput {
   firstName: string
   lastName: string
   preferredLanguage?: string
+  /** Optional role chosen at sign-up. Defaults to BUYER. */
+  role?: 'BUYER' | 'SELLER'
+  /** Required when role === 'SELLER'. Name of the store. */
+  businessName?: string
 }
 
 export interface LoginInput {

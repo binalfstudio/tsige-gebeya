@@ -117,3 +117,32 @@ export function useAddListingImage() {
     onSuccess: (_data, { listingId }) => void qc.invalidateQueries({ queryKey: listingKeys.detail(listingId) }),
   })
 }
+
+export function useUpdateListing() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, data }: {
+      id: string
+      data: {
+        title?: string; titleAm?: string; description?: string; descriptionAm?: string
+        price?: number; condition?: string; isNegotiable?: boolean
+        categoryId?: string; locationId?: string; tags?: string[]
+      }
+    }) => {
+      const { data: res } = await api.patch<{ data: Listing }>(`/listings/${id}`, data)
+      return res.data
+    },
+    onSuccess: (listing) => {
+      void qc.invalidateQueries({ queryKey: listingKeys.detail(listing.slug) })
+      void qc.invalidateQueries({ queryKey: ['listings', 'mine'] })
+    },
+  })
+}
+
+export function useMarkListingSold() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: string) => { await api.post(`/listings/${id}/sold`) },
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ['listings', 'mine'] }),
+  })
+}

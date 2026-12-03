@@ -12,7 +12,18 @@ export type RootStackParamList = {
   Chat:          { conversationId: string; recipientName?: string; listingTitle?: string }
   Language:      undefined
   Notifications: undefined
-  MyListings:    undefined
+  MyListings:       undefined
+  AccountSettings:  undefined
+  EditListing:      { id: string }
+  StoreSettings:    undefined
+  ChangePassword:   undefined
+  AIAssistant:      undefined
+  AIBuyerAssistant: undefined
+  Addresses:        undefined
+  Orders:           { initialTab?: 'buyer' | 'seller' } | undefined
+  OrderDetail:      { orderId: string }
+  Checkout:         { listing: { id: string; title: string; price: number; currency: string; images?: string[] } }
+  PromoteListing:   { listingId: string; listingTitle: string }
 }
 
 export type AuthStackParamList = {

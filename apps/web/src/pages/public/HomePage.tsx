@@ -6,6 +6,7 @@ import { ListingCard, ListingCardSkeleton } from '@/components/listing/ListingCa
 import { useCategoryTree } from '@/hooks/useCategories'
 import { useBrowseListings } from '@/hooks/useListings'
 import { Button } from '@/components/ui/Button'
+import { BrandLogo } from '@/components/brand/BrandLogo'
 
 // Curated Unsplash category images (free, no attribution required in UI)
 const CATEGORY_IMAGES: Record<string, string> = {
@@ -51,7 +52,7 @@ const HOW_IT_WORKS = [
 ]
 
 export function HomePage() {
-  const { t, i18n } = useTranslation()
+  const { i18n } = useTranslation()
   const isAm = i18n.language === 'am'
 
   const { data: categories, isLoading: catsLoading } = useCategoryTree()
@@ -77,9 +78,12 @@ export function HomePage() {
 
         <div className="relative container py-20 md:py-28">
           <div className="max-w-xl">
-            {/* Badge */}
-            <div className="inline-flex items-center gap-2 bg-accent-500/20 backdrop-blur-sm text-accent-300 border border-accent-500/30 text-xs font-bold px-4 py-1.5 rounded-full mb-6">
-              🇪🇹 Ethiopia's #1 Marketplace
+            {/* Hero: logo + badge */}
+            <div className="flex flex-col items-center sm:items-start gap-4 mb-6">
+              <BrandLogo size="xl" variant="badge" linked={false} />
+              <div className="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm text-white/90 border border-white/20 text-xs font-bold px-4 py-1.5 rounded-full">
+                🇪🇹 Ethiopia's Trusted Marketplace
+              </div>
             </div>
 
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-white mb-5 tracking-tight leading-[1.1]">
@@ -207,10 +211,10 @@ export function HomePage() {
           <div className="text-center mb-14">
             <p className="text-accent-400 text-sm font-bold uppercase tracking-widest mb-2">Simple Process</p>
             <h2 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
-              How EthioMarket Works
+              How Tsige Gebeya Works
             </h2>
             <p className="text-gray-400 mt-3 text-base max-w-lg mx-auto">
-              Buying and selling on EthioMarket is fast, safe, and free.
+              Buying and selling on Tsige Gebeya is fast, safe, and free.
             </p>
           </div>
 

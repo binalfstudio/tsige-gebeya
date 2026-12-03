@@ -1,0 +1,71 @@
+# Render Blueprint — 1-Click Cloud Deployment for Tsige Gebeya
+# Deploys PostgreSQL + Backend API + Public Web Marketplace + Admin Dashboard
+
+databases:
+  - name: tsige-db
+    databaseName: ethiopian_marketplace
+    user: tsige_user
+    plan: free
+
+services:
+  # ── Backend API (Node.js + Express + Prisma + Socket.IO) ─────
+  - type: web
+    name: tsige-api
+    runtime: node
+    plan: free
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter api prisma:generate && pnpm --filter api build
+    startCommand: pnpm --filter api prisma:deploy && pnpm --filter api prisma:seed && pnpm --filter api start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 4000
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tsige-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: AI_PROVIDER
+        value: gemini
+      - key: AI_MODEL
+        value: gemini-flash-lite-latest
+      - key: AI_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        value: https://*.onrender.com,https://*.vercel.app,http://localhost:5173,http://localhost:5174
+      - key: WEB_URL
+        value: https://tsige-web.onrender.com
+      - key: ADMIN_URL
+        value: https://tsige-admin.onrender.com
+
+  # ── Public Web Marketplace ───────────────────────────────────
+  - type: web
+    name: tsige-web
+    runtime: static
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter web build
+    staticPublishPath: apps/web/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        value: https://tsige-api.onrender.com/api/v1
+
+  # ── Admin Dashboard ──────────────────────────────────────────
+  - type: web
+    name: tsige-admin
+    runtime: static
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter admin build
+    staticPublishPath: apps/admin/dist
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_URL
+        value: https://tsige-api.onrender.com/api/v1

@@ -1,4 +1,4 @@
-{
+﻿{
   "common": {
     "search": "ፈልግ",
     "seeAll": "ሁሉንም ይመልከቱ",
@@ -28,7 +28,7 @@
   },
   "auth": {
     "welcomeBack": "እንኳን ደህና መጡ",
-    "loginSubtitle": "ወደ EthioMarket ይግቡ",
+    "loginSubtitle": "ወደ Tsige Gebeya ይግቡ",
     "emailOrPhone": "ኢሜይል ወይም ስልክ",
     "emailOrPhonePlaceholder": "you@example.com ወይም +251…",
     "password": "የይለፍ ቃል",
@@ -41,7 +41,7 @@
     "missingFieldsMsg": "እባክዎ ኢሜይል/ስልክ እና የይለፍ ቃል ያስገቡ።",
     "loginFailed": "መግባት አልተሳካም",
     "createAccount": "መለያ ይክፈቱ",
-    "createAccountSubtitle": "ዛሬ EthioMarket ይቀላቀሉ",
+    "createAccountSubtitle": "ዛሬ Tsige Gebeya ይቀላቀሉ",
     "verifyEmail": "ኢሜይል ያረጋግጡ",
     "verifySubtitle": "ወደ {{email}} የተላከውን ኮድ ያስገቡ",
     "firstName": "ስም",
@@ -60,13 +60,15 @@
     "fillAllFields": "እባክዎ ሁሉንም መስኮች ይሙሉ።",
     "weakPasswordTitle": "ደካማ የይለፍ ቃል",
     "weakPasswordMsg": "የይለፍ ቃል ቢያንስ 8 ፊደሎች መሆን አለበት።",
+    "passwordNeedsLetter": "የይለፍ ቃል ቢያንስ አንድ ፊደል (a-z) መያዝ አለበት።",
+    "passwordNeedsNumber": "የይለፍ ቃል ቢያንስ አንድ ቁጥር (0-9) መያዝ አለበት።",
     "registrationFailed": "ምዝገባ አልተሳካም",
     "invalidCodeTitle": "ልክ ያልሆነ ኮድ",
     "invalidCodeMsg": "እባክዎ ባለ 6 አሃዝ ኮድ ያስገቡ።",
     "verificationFailed": "ማረጋገጥ አልተሳካም"
   },
   "profile": {
-    "joinTitle": "EthioMarket ይቀላቀሉ",
+    "joinTitle": "Tsige Gebeya ይቀላቀሉ",
     "joinSubtitle": "ይግዙ፣ ይሽጡ እና ማስታወቂያዎችዎን ይከታተሉ",
     "listings": "ማስታወቂያዎች",
     "sales": "ሽያጮች",
@@ -78,9 +80,14 @@
     "messages": "መልዕክቶች",
     "notifications": "ማሳወቂያዎች",
     "accountSettings": "የመለያ ቅንብሮች",
+    "myAddresses": "አድራሻዎቼ",
     "helpSupport": "እርዳታ እና ድጋፍ",
     "privacyPolicy": "የግላዊነት ፖሊሲ",
     "language": "ቋንቋ / Language",
+    "appearance": "ገጽታ (Theme)",
+    "themeLight": "ብርሃን",
+    "themeBlack": "ጥቁር",
+    "themeSystem": "ራስ-ሰር",
     "logoutConfirmTitle": "ውጣ",
     "logoutConfirmMsg": "በእርግጥ መውጣት ይፈልጋሉ?"
   },

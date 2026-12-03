@@ -1,24 +1,45 @@
 import { useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ShieldCheck, Star, MapPin, Globe, MessageSquare, Package } from 'lucide-react'
 import { useSellerProfile, useSellerListings } from '@/hooks/useSellers'
+import { useMe } from '@/hooks/useAuth'
+import { useStartConversation } from '@/hooks/useMessages'
 import { ListingCard, ListingCardSkeleton } from '@/components/listing/ListingCard'
 import { Pagination } from '@/components/ui/Pagination'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { PageSpinner } from '@/components/ui/Spinner'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
-import { formatDate } from '@/lib/utils'
+import { formatDate, resolveMediaUrl } from '@/lib/utils'
 
 export function SellerProfilePage() {
   const { id }      = useParams<{ id: string }>()
   const { i18n }    = useTranslation()
+  const navigate    = useNavigate()
+  const { data: me } = useMe()
+  const startConv   = useStartConversation()
   const isAm        = i18n.language === 'am'
   const [page, setPage] = useState(1)
 
   const { data: seller, isLoading } = useSellerProfile(id ?? '')
   const { data: listingsData }      = useSellerListings(id ?? '', page)
+
+  function handleMessageSeller() {
+    if (!seller) return
+    if (!me) {
+      navigate('/auth/login', { state: { from: window.location.pathname } })
+      return
+    }
+    if (me.id === seller.userId) {
+      alert("You can't message yourself.")
+      return
+    }
+    startConv.mutate(
+      { recipientId: seller.userId, message: `Hi ${seller.businessName}, I'd like to ask about your store.` },
+      { onSuccess: (res) => navigate(`/conversations/${res.conversation.id}`) },
+    )
+  }
 
   if (isLoading) return <PageSpinner />
   if (!seller) {
@@ -52,7 +73,7 @@ export function SellerProfilePage() {
             {/* Avatar */}
             <div className="shrink-0 -mt-8 ring-4 ring-white rounded-2xl shadow-lg">
               {seller.logoUrl ? (
-                <img src={seller.logoUrl} alt={name} className="w-20 h-20 rounded-2xl object-cover" />
+                <img src={resolveMediaUrl(seller.logoUrl)} alt={name} className="w-20 h-20 rounded-2xl object-cover" />
               ) : (
                 <div className="w-20 h-20 rounded-2xl bg-accent-50 border border-accent-100 flex items-center justify-center text-accent-600 text-3xl font-extrabold">
                   {name[0]}
@@ -84,7 +105,12 @@ export function SellerProfilePage() {
                     <span>Member since {formatDate(seller.createdAt)}</span>
                   </div>
                 </div>
-                <Button size="md" className="bg-accent-500 hover:bg-accent-600 text-white shrink-0">
+                <Button
+                  size="md"
+                  onClick={handleMessageSeller}
+                  loading={startConv.isPending}
+                  className="bg-accent-500 hover:bg-accent-600 text-white shrink-0"
+                >
                   <MessageSquare size={15} /> Message
                 </Button>
               </div>

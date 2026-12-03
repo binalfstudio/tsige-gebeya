@@ -18,7 +18,20 @@ import Constants from 'expo-constants'
 const ENV_API_URL = (process.env as Record<string, string | undefined>)['EXPO_PUBLIC_API_URL']
 const EXTRA_API_URL = (Constants.expoConfig?.extra as { apiUrl?: string } | undefined)?.apiUrl
 
-const API_URL = ENV_API_URL ?? EXTRA_API_URL ?? 'http://10.0.2.2:4000/api/v1'
+// Dynamic host extraction: Expo communicates the host IP via hostUri
+let dynamicApiUrl: string | undefined
+const hostUri = Constants.expoConfig?.hostUri || (Constants as any).manifest2?.extra?.expoGo?.debuggerHost || (Constants as any).manifest?.debuggerHost
+if (hostUri) {
+  const host = hostUri.split(':')[0]
+  if (host && !host.startsWith('192.168.56.')) {
+    dynamicApiUrl = `http://${host}:4000/api/v1`
+  }
+}
+
+// Ignore VirtualBox / unusable network adapters
+const cleanEnvUrl = (ENV_API_URL && !ENV_API_URL.includes('192.168.56.')) ? ENV_API_URL : undefined
+
+const API_URL = cleanEnvUrl ?? dynamicApiUrl ?? EXTRA_API_URL ?? 'http://10.0.2.2:4000/api/v1'
 
 export { API_URL }
 
@@ -37,7 +50,7 @@ export function setSessionExpiredHandler(handler: SessionExpiredHandler | null):
 export const api = axios.create({
   baseURL: API_URL,
   headers: { 'Content-Type': 'application/json' },
-  timeout: 15000,
+  timeout: 20000,
 })
 
 // ── Token storage ─────────────────────────────────────────────

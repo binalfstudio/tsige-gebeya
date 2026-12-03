@@ -1,19 +1,25 @@
 import React, { useState } from 'react'
 import {
   View, Text, ScrollView, StyleSheet, Alert,
-  TouchableOpacity, Image, KeyboardAvoidingView, Platform,
+  TouchableOpacity, Image, KeyboardAvoidingView, Platform, ActivityIndicator,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import * as ImagePicker from 'expo-image-picker'
-import { useCreateListing, useAddListingImage, usePublishListing } from '@/hooks/useListings'
+import { useCreateListing, usePublishListing } from '@/hooks/useListings'
 import { useCategoryTree } from '@/hooks/useCategories'
 import { useLocationTree } from '@/hooks/useLocations'
+import { useMe } from '@/hooks/useAuth'
 import { Button } from '@/components/ui/Button'
 import { Input }  from '@/components/ui/Input'
-import { colors, spacing, radius, fontSize, fontWeight } from '@/components/ui/theme'
-import { getApiError } from '@/lib/api'
+import { spacing, radius, fontSize, fontWeight, type ThemeColors } from '@/components/ui/theme'
+import { useTheme, useThemedStyles } from '@/theme/ThemeContext'
+import { getApiError, tokenStorage, API_URL } from '@/lib/api'
 import type { RootStackProps } from '@/navigation/types'
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
+import type { RootStackParamList } from '@/navigation/types'
+
+type Nav = NativeStackNavigationProp<RootStackParamList>
 
 const CONDITIONS = [
   { value: 'NEW', label: 'New' }, { value: 'LIKE_NEW', label: 'Like New' },
@@ -22,17 +28,31 @@ const CONDITIONS = [
 ]
 
 export function CreateListingScreen({ navigation }: RootStackProps<'CreateListing'>) {
+  const nav        = navigation as unknown as Nav
+  const { colors } = useTheme()
+  const styles     = useThemedStyles(makeStyles)
   const createMut  = useCreateListing()
-  const addImg     = useAddListingImage()
   const publishMut = usePublishListing()
 
   const { data: catTree } = useCategoryTree()
   const { data: locTree } = useLocationTree()
 
+  // Guard: redirect to BecomeSeller if user is not a SELLER.
+  // We use `isFetched` (not isLoading) so we only act once the first
+  // successful fetch completes — avoids redirecting on cache-invalidation refetches.
+  const { data: user, isFetched: userFetched } = useMe()
+  React.useEffect(() => {
+    if (userFetched && user && !user.roles.includes('SELLER')) {
+      navigation.replace('BecomeSeller')
+    }
+  }, [user, userFetched, navigation])
+
   const [step,        setStep]        = useState<'details' | 'images' | 'done'>('details')
   const [listingId,   setListingId]   = useState('')
   const [listingSlug, setListingSlug] = useState('')
   const [images,      setImages]      = useState<Array<{ uri: string; uploaded: boolean }>>([])
+
+  const [uploading,   setUploading]   = useState(false)
 
   // Form state
   const [title,       setTitle]       = useState('')
@@ -88,15 +108,45 @@ export function CreateListingScreen({ navigation }: RootStackProps<'CreateListin
   }
 
   async function handleUploadImages() {
-    // Upload each image as a URL (note: real upload needs presigned URL or multipart)
-    // For demo, we use the local URI directly — on device it becomes a local URL
-    for (const img of images.filter(i => !i.uploaded)) {
+    const pending = images.filter(i => !i.uploaded)
+    if (pending.length === 0) { setStep('done'); return }
+
+    setUploading(true)
+    let uploadedAny = false
+
+    for (const img of pending) {
       try {
-        await addImg.mutateAsync({ listingId, url: img.uri })
-        setImages(prev => prev.map(i => i.uri === img.uri ? { ...i, uploaded: true } : i))
+        const formData = new FormData()
+        const filename = img.uri.split('/').pop() ?? 'image.jpg'
+        const ext      = (/\.(\w+)$/.exec(filename) ?? [])[1] ?? 'jpg'
+        const type     = `image/${ext === 'jpg' ? 'jpeg' : ext}`
+        // React Native FormData accepts the object-style blob for files
+        formData.append('image', { uri: img.uri, name: filename, type } as unknown as Blob)
+
+        const token = await tokenStorage.getAccess()
+        const res   = await fetch(`${API_URL}/listings/${listingId}/images/upload`, {
+          method:  'POST',
+          headers: { Authorization: `Bearer ${token ?? ''}` },
+          body:    formData,
+        })
+        if (res.ok) {
+          setImages(prev => prev.map(i => i.uri === img.uri ? { ...i, uploaded: true } : i))
+          uploadedAny = true
+        }
       } catch {
-        // Continue even if one fails
+        // continue to next image
       }
+    }
+
+    setUploading(false)
+
+    if (!uploadedAny && images.length > 0) {
+      Alert.alert(
+        'Photos Not Uploaded',
+        'Could not upload photos. Your listing will be saved without photos.',
+        [{ text: 'Continue Anyway', onPress: () => setStep('done') }],
+      )
+      return
     }
     setStep('done')
   }
@@ -121,6 +171,15 @@ export function CreateListingScreen({ navigation }: RootStackProps<'CreateListin
       >
         <Text style={[styles.chipText, condition === value && styles.chipTextActive]}>{label}</Text>
       </TouchableOpacity>
+    )
+  }
+
+  // Show spinner while user data loads (avoid premature SELLER check)
+  if (!userFetched || !user) {
+    return (
+      <SafeAreaView style={[styles.safe, { alignItems: 'center', justifyContent: 'center' }]} edges={['bottom']}>
+        <ActivityIndicator size="large" color={colors.brand} />
+      </SafeAreaView>
     )
   }
 
@@ -150,7 +209,13 @@ export function CreateListingScreen({ navigation }: RootStackProps<'CreateListin
           {/* ── Step 1: Details ───────────────────── */}
           {step === 'details' && (
             <View style={styles.form}>
-              <Text style={styles.stepTitle}>Listing Details</Text>
+              <View style={styles.stepHeader}>
+                <Text style={styles.stepTitle}>Listing Details</Text>
+                <TouchableOpacity style={styles.aiBtn} onPress={() => nav.navigate('AIAssistant')}>
+                  <Ionicons name="sparkles" size={14} color={colors.brand} />
+                  <Text style={styles.aiBtnText}>AI Help</Text>
+                </TouchableOpacity>
+              </View>
 
               {/* Category */}
               <View>
@@ -245,9 +310,9 @@ export function CreateListingScreen({ navigation }: RootStackProps<'CreateListin
 
               <View style={styles.btnRow}>
                 <Button
-                  title={addImg.isPending ? 'Uploading…' : images.length === 0 ? 'Skip (No Photos)' : `Upload ${images.length} Photo${images.length > 1 ? 's' : ''}`}
+                  title={uploading ? 'Uploading…' : images.length === 0 ? 'Skip (No Photos)' : `Upload ${images.length} Photo${images.length > 1 ? 's' : ''}`}
                   onPress={() => void handleUploadImages()}
-                  loading={addImg.isPending}
+                  loading={uploading}
                   fullWidth
                   variant={images.length === 0 ? 'secondary' : 'primary'}
                 />
@@ -277,10 +342,10 @@ export function CreateListingScreen({ navigation }: RootStackProps<'CreateListin
   )
 }
 
-const styles = StyleSheet.create({
-  safe:               { flex: 1, backgroundColor: colors.white },
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
+  safe:               { flex: 1, backgroundColor: colors.surface },
   flex:               { flex: 1 },
-  progress:           { flexDirection: 'row', alignItems: 'center', padding: spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.gray100 },
+  progress:           { flexDirection: 'row', alignItems: 'center', padding: spacing.lg, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.gray100 },
   progressStep:       { alignItems: 'center', gap: 3 },
   progressDot:        { width: 26, height: 26, borderRadius: radius.full, backgroundColor: colors.gray200, alignItems: 'center', justifyContent: 'center' },
   progressDotActive:  { backgroundColor: colors.brand },
@@ -294,6 +359,9 @@ const styles = StyleSheet.create({
   form:               { gap: spacing.md },
   stepTitle:          { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.gray900 },
   stepHint:           { fontSize: fontSize.sm, color: colors.gray400 },
+  stepHeader:         { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  aiBtn:              { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.brandLight, paddingHorizontal: spacing.sm, paddingVertical: 5, borderRadius: radius.full },
+  aiBtnText:          { fontSize: fontSize.xs, color: colors.brand, fontWeight: fontWeight.semibold },
   label:              { fontSize: fontSize.sm, fontWeight: fontWeight.medium, color: colors.gray700, marginBottom: 5 },
   chipsRow:           { flexDirection: 'row', gap: spacing.sm, paddingVertical: 4 },
   chip:               { paddingHorizontal: spacing.md, paddingVertical: spacing.xs + 1, borderRadius: radius.full, backgroundColor: colors.gray100, borderWidth: 1, borderColor: 'transparent' },

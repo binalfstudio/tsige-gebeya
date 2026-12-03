@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "EthioMarket",
+    "name": "Tsige Gebeya",
     "slug": "ethiopian-marketplace",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#16a34a"
+      "backgroundColor": "#FFFFFF"
     },
     "assetBundlePatterns": [
       "**/*"
@@ -21,27 +21,26 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#16a34a"
+        "backgroundColor": "#FFFFFF"
       },
       "package": "com.ethiopianmarketplace.app",
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
-        "android.permission.INTERNET",
-        "android.permission.RECORD_AUDIO"
+        "android.permission.INTERNET"
       ]
     },
     "plugins": [
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow EthioMarket to access your photos to upload listing images."
+          "photosPermission": "Allow Tsige Gebeya to access your photos to upload listing images."
         }
       ]
     ],
     "extra": {
-      "apiUrl": "http://10.0.2.2:4000/api/v1",
+      "apiUrl": "http://192.168.137.77:4000/api/v1",
       "eas": {
         "projectId": "55115181-74eb-4ea0-9d64-9a73acf9f91a"
       }

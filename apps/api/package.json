@@ -6,7 +6,8 @@
     "scripts":  {
                     "dev":  "tsx watch src/server.ts",
                     "build":  "tsc --project tsconfig.build.json",
-                    "start":  "node dist/server.js",
+                    "start":  "node start-prod.js",
+                    "start:prod":  "npx prisma migrate deploy && node start-prod.js",
                     "typecheck":  "tsc --noEmit",
                     "test":  "vitest run",
                     "test:watch":  "vitest",

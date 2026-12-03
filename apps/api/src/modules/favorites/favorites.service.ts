@@ -5,7 +5,7 @@
 // =============================================================
 
 import { prisma } from '@/prisma'
-import { NotFoundError, ConflictError, BusinessError } from '@/shared/utils/errors'
+import { NotFoundError, BusinessError } from '@/shared/utils/errors'
 import { parsePagination } from '@/shared/utils/pagination'
 import type { Request } from 'express'
 
@@ -57,9 +57,9 @@ export async function addFavorite(userId: string, listingId: string) {
   // Check if already favorited
   const existing = await prisma.favorite.findUnique({
     where: { userId_listingId: { userId, listingId } },
-    select: { id: true },
+    select: FAVORITE_LISTING_SELECT,
   })
-  if (existing) throw new ConflictError('Listing is already in your favorites.', 'ALREADY_FAVORITED')
+  if (existing) return existing
 
   const [favorite] = await prisma.$transaction([
     prisma.favorite.create({
@@ -82,7 +82,7 @@ export async function removeFavorite(userId: string, listingId: string): Promise
     where: { userId_listingId: { userId, listingId } },
     select: { id: true },
   })
-  if (!existing) throw new NotFoundError('Listing is not in your favorites.', 'NOT_FAVORITED')
+  if (!existing) return // already removed, idempotent
 
   await prisma.$transaction([
     prisma.favorite.delete({

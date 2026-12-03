@@ -16,6 +16,7 @@ export type AppLanguage = 'en' | 'am'
 const LANGUAGE_STORAGE_KEY = 'em_language'
 
 void i18n.use(initReactI18next).init({
+  compatibilityJSON: 'v3',
   resources: {
     en: { translation: en },
     am: { translation: am },

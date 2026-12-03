@@ -119,18 +119,75 @@ export const UpdateProfileSchema = z.object({
 
 export type UpdateProfileInput = z.infer<typeof UpdateProfileSchema>
 
-export const CreateAddressSchema = z.object({
-  label: z.string().min(1).max(50).trim(),
+// ── Address schemas ───────────────────────────────────────────
+// Two accepted formats:
+//   1. Relational  (web)    — locationId + streetAddress
+//   2. Flat        (mobile) — addressLine1 + city + region
+// Both are accepted; the API stores whichever fields are provided.
+
+const AddressBaseSchema = z.object({
+  label:         z.string().min(1).max(50).trim(),
   recipientName: z.string().min(1).max(100).trim(),
-  phone: ethiopianPhoneSchema,
-  locationId: cuidSchema,
-  streetAddress: z.string().min(1).max(500).trim(),
-  latitude: z.number().min(-90).max(90).optional(),
-  longitude: z.number().min(-180).max(180).optional(),
-  isDefault: z.boolean().default(false),
+  phone:         z.string().min(1).max(30).trim(),
+  isDefault:     z.boolean().default(false),
 })
 
+const RelationalAddressSchema = AddressBaseSchema.extend({
+  // Web / relational form
+  locationId:    cuidSchema,
+  streetAddress: z.string().min(1).max(500).trim(),
+  latitude:      z.number().min(-90).max(90).optional(),
+  longitude:     z.number().min(-180).max(180).optional(),
+  // Flat fields optional when using relational form
+  addressLine1:  z.string().max(300).trim().optional(),
+  addressLine2:  z.string().max(300).trim().optional(),
+  city:          z.string().max(100).trim().optional(),
+  region:        z.string().max(100).trim().optional(),
+  country:       z.string().max(100).trim().optional(),
+})
+
+const FlatAddressSchema = AddressBaseSchema.extend({
+  // Mobile / flat form
+  addressLine1:  z.string().min(1).max(300).trim(),
+  addressLine2:  z.string().max(300).trim().optional(),
+  city:          z.string().min(1).max(100).trim(),
+  region:        z.string().min(1).max(100).trim(),
+  country:       z.string().max(100).trim().optional(),
+  // Relational fields optional when using flat form
+  locationId:    cuidSchema.optional(),
+  streetAddress: z.string().max(500).trim().optional(),
+  latitude:      z.number().min(-90).max(90).optional(),
+  longitude:     z.number().min(-180).max(180).optional(),
+})
+
+// Accept either format — union validated on the API side
+export const CreateAddressSchema = z.union([
+  RelationalAddressSchema,
+  FlatAddressSchema,
+])
+
 export type CreateAddressInput = z.infer<typeof CreateAddressSchema>
+
+// Partial version for PATCH — each field individually optional
+export const UpdateAddressSchema = z.object({
+  label:         z.string().min(1).max(50).trim().optional(),
+  recipientName: z.string().min(1).max(100).trim().optional(),
+  phone:         z.string().min(1).max(30).trim().optional(),
+  isDefault:     z.boolean().optional(),
+  // Relational (web)
+  locationId:    cuidSchema.optional(),
+  streetAddress: z.string().max(500).trim().optional(),
+  latitude:      z.number().min(-90).max(90).optional(),
+  longitude:     z.number().min(-180).max(180).optional(),
+  // Flat (mobile)
+  addressLine1:  z.string().max(300).trim().optional(),
+  addressLine2:  z.string().max(300).trim().optional(),
+  city:          z.string().max(100).trim().optional(),
+  region:        z.string().max(100).trim().optional(),
+  country:       z.string().max(100).trim().optional(),
+})
+
+export type UpdateAddressInput = z.infer<typeof UpdateAddressSchema>
 
 // ── Seller schemas ────────────────────────────────────────────
 

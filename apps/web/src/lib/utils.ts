@@ -1,4 +1,17 @@
 import { clsx, type ClassValue } from 'clsx'
+import { API_ORIGIN } from '@/app/env'
+
+/** Resolve relative `/uploads/...` paths against the API origin when deployed cross-domain. */
+export function resolveMediaUrl(url?: string | null): string {
+  if (!url) return ''
+  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:') || url.startsWith('blob:')) {
+    return url
+  }
+  if (url.startsWith('/uploads/') && API_ORIGIN) {
+    return `${API_ORIGIN}${url}`
+  }
+  return url
+}
 
 /** Merge Tailwind class names safely */
 export function cn(...inputs: ClassValue[]) {
@@ -58,7 +71,7 @@ export function buildQuery(params: Record<string, string | number | boolean | un
 /** Get primary image URL or placeholder */
 export function getPrimaryImage(images?: Array<{ url: string; thumbnailUrl?: string | null }>): string {
   if (images && images.length > 0 && images[0]) {
-    return images[0].thumbnailUrl ?? images[0].url
+    return resolveMediaUrl(images[0].thumbnailUrl ?? images[0].url)
   }
   return '/placeholder-listing.svg'
 }

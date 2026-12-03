@@ -106,7 +106,7 @@ export async function startConversation(
   if (existingConv) {
     // Reuse existing conversation — just send the message
     const msg = await createMessage(existingConv.id, senderId, message)
-    return { conversation: existingConv, message: msg, isNew: false }
+    return { id: existingConv.id, conversation: existingConv, message: msg, isNew: false }
   }
 
   // Create new conversation + first message in a transaction
@@ -160,7 +160,7 @@ export async function startConversation(
   )
 
   logger.info({ senderId, recipientId, convId: result.conv.id }, 'Conversation started')
-  return { conversation: result.conv, message: result.msg, isNew: true }
+  return { id: result.conv.id, conversation: result.conv, message: result.msg, isNew: true }
 }
 
 // ── Send a message ────────────────────────────────────────────

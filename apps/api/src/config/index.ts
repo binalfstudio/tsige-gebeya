@@ -5,7 +5,41 @@
 // with a clear error — not silently at runtime.
 // =============================================================
 
+import fs from 'fs'
+import path from 'path'
 import { z } from 'zod'
+
+// Load .env from apps/api/.env (or cwd/.env) if variables are not already in process.env
+function loadLocalEnv(): void {
+  const candidates = [
+    path.resolve(process.cwd(), '.env'),
+    path.resolve(__dirname, '../../.env'),
+  ]
+  for (const envPath of candidates) {
+    if (!fs.existsSync(envPath)) continue
+    const content = fs.readFileSync(envPath, 'utf-8')
+    for (const rawLine of content.split(/\r?\n/)) {
+      const line = rawLine.trim()
+      if (!line || line.startsWith('#')) continue
+      const eq = line.indexOf('=')
+      if (eq === -1) continue
+      const key = line.slice(0, eq).trim()
+      let val = line.slice(eq + 1).trim()
+      if (
+        (val.startsWith('"') && val.endsWith('"')) ||
+        (val.startsWith("'") && val.endsWith("'"))
+      ) {
+        val = val.slice(1, -1)
+      }
+      if (process.env[key] === undefined) {
+        process.env[key] = val
+      }
+    }
+    break
+  }
+}
+
+loadLocalEnv()
 
 const envSchema = z.object({
   // ── Application ─────────────────────────────────────────────
@@ -25,8 +59,9 @@ const envSchema = z.object({
 
   // ── AI ────────────────────────────────────────────────────────
   AI_PROVIDER: z.enum(['gemini', 'openai']).default('gemini'),
-  AI_MODEL: z.string().default('gemini-1.5-pro'),
-  AI_API_KEY: z.string().min(1, 'AI_API_KEY is required'),
+  AI_MODEL: z.string().default('gemini-flash-lite-latest'),
+  // Optional in dev — AI endpoints return graceful error if not set
+  AI_API_KEY: z.string().default('placeholder'),
 
   // ── File Storage ──────────────────────────────────────────────
   STORAGE_PROVIDER: z.enum(['r2', 's3', 'cloudinary']).default('r2'),

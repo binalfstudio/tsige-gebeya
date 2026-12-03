@@ -5,6 +5,7 @@
 // =============================================================
 
 import { io, type Socket } from 'socket.io-client'
+import { API_ORIGIN } from '@/app/env'
 import { tokenStorage } from './api'
 
 let socket: Socket | null = null
@@ -14,7 +15,7 @@ export function getSocket(): Socket {
 
   const token = tokenStorage.getAccess()
 
-  socket = io('/', {
+  socket = io(API_ORIGIN || '/', {
     path: '/socket.io',
     auth: { token: token ?? '' },
     autoConnect: false,

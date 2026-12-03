@@ -110,7 +110,7 @@ function assertAccountActive(status: AccountStatus): void {
 // ── Register ──────────────────────────────────────────────────
 
 export async function register(input: RegisterInput): Promise<{ userId: string }> {
-  const { email, phone, password, firstName, lastName, preferredLanguage = 'en' } = input
+  const { email, phone, password, firstName, lastName, preferredLanguage = 'en', role = 'BUYER', businessName } = input
 
   if (!email && !phone) {
     throw new BusinessError('Either email or phone is required.', 'MISSING_IDENTIFIER')
@@ -126,25 +126,46 @@ export async function register(input: RegisterInput): Promise<{ userId: string }
     if (existing) throw new ConflictError('An account with this phone number already exists.', 'PHONE_ALREADY_EXISTS')
   }
 
+  if (role === 'SELLER' && !businessName?.trim()) {
+    throw new BusinessError('A store name is required when registering as a seller.', 'BUSINESS_NAME_REQUIRED')
+  }
+
   const passwordHash = await hashPassword(password)
 
-  const user = await prisma.user.create({
-    data: {
-      email: email ?? null,
-      phone: phone ?? null,
-      passwordHash,
-      firstName,
-      lastName,
-      preferredLanguage,
-      // In development, auto-activate so you can test without SMTP
-      status: config.NODE_ENV === 'development' ? AccountStatus.ACTIVE : AccountStatus.PENDING_VERIFICATION,
-      emailVerified: config.NODE_ENV === 'development' ? true : false,
-      phoneVerified: false,
-      roles: {
-        create: { role: UserRole.BUYER },
+  const user = await prisma.$transaction(async (tx) => {
+    const created = await tx.user.create({
+      data: {
+        email: email ?? null,
+        phone: phone ?? null,
+        passwordHash,
+        firstName,
+        lastName,
+        preferredLanguage,
+        // In development, auto-activate so you can test without SMTP
+        status: config.NODE_ENV === 'development' ? AccountStatus.ACTIVE : AccountStatus.PENDING_VERIFICATION,
+        emailVerified: config.NODE_ENV === 'development' ? true : false,
+        phoneVerified: false,
+        roles: {
+          create: role === 'SELLER'
+            ? [{ role: UserRole.BUYER }, { role: UserRole.SELLER }]
+            : [{ role: UserRole.BUYER }],
+        },
       },
-    },
-    select: { id: true, email: true, firstName: true, preferredLanguage: true },
+      select: { id: true, email: true, firstName: true, preferredLanguage: true },
+    })
+
+    // If registering as seller, auto-create their seller profile
+    if (role === 'SELLER' && businessName?.trim()) {
+      await tx.sellerProfile.create({
+        data: {
+          userId: created.id,
+          businessName: businessName.trim(),
+          verificationStatus: 'PENDING',
+        },
+      })
+    }
+
+    return created
   })
 
   // Send verification OTP only in non-dev environments
@@ -153,10 +174,10 @@ export async function register(input: RegisterInput): Promise<{ userId: string }
   }
 
   if (config.NODE_ENV === 'development') {
-    logger.info({ userId: user.id, email }, '🚀 DEV MODE: Account auto-activated — no email verification needed')
+    logger.info({ userId: user.id, email, role }, '🚀 DEV MODE: Account auto-activated — no email verification needed')
   }
 
-  logger.info({ userId: user.id }, 'User registered')
+  logger.info({ userId: user.id, role }, 'User registered')
   return { userId: user.id }
 }
 
@@ -274,29 +295,22 @@ export async function refresh(rawRefreshToken: string): Promise<AuthTokenPair> {
   const tokenHash = hashToken(rawRefreshToken)
 
   const session = await prisma.session.findFirst({
-    where: { userId, isActive: true },
+    where: { userId, refreshTokenHash: tokenHash, isActive: true },
     select: { id: true, refreshTokenHash: true, expiresAt: true },
   })
 
   if (!session) {
-    // No active session found — possible reuse of an old token
-    // Revoke ALL sessions for this user as a precaution
-    await prisma.session.updateMany({
-      where: { userId },
-      data: { isActive: false },
-    })
-    logger.warn({ userId }, 'Refresh token reuse detected — all sessions revoked')
-    throw new TokenReuseError()
-  }
-
-  if (session.refreshTokenHash !== tokenHash) {
-    // Token hash mismatch — stale token reuse
-    await prisma.session.updateMany({
-      where: { userId },
-      data: { isActive: false },
-    })
-    logger.warn({ userId }, 'Refresh token hash mismatch — all sessions revoked')
-    throw new TokenReuseError()
+    // No active session matches this token — could be reuse of a rotated token.
+    // Check if there are any active sessions at all; if so, possible reuse attack.
+    const anyActive = await prisma.session.findFirst({ where: { userId, isActive: true } })
+    if (anyActive) {
+      // Possible token reuse — revoke all sessions as a precaution
+      await prisma.session.updateMany({ where: { userId }, data: { isActive: false } })
+      logger.warn({ userId }, 'Refresh token reuse detected — all sessions revoked')
+      throw new TokenReuseError()
+    }
+    // No active sessions at all — token is simply expired/invalid
+    throw new TokenInvalidError()
   }
 
   if (session.expiresAt < new Date()) {

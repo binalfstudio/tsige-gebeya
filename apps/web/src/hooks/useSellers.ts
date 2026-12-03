@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { api } from '@/lib/api'
+import { api, tokenStorage } from '@/lib/api'
 import type { PaginationMeta } from '@/lib/api'
 import type { ListingCard } from './useListings'
 
@@ -66,10 +66,32 @@ export function useCreateSellerProfile() {
       const { data } = await api.post<{ data: SellerProfile }>('/sellers', input)
       return data.data
     },
-    onSuccess: (profile) => {
+    onSuccess: async (profile) => {
+      // 1. Update seller profile cache immediately
       qc.setQueryData(sellerKeys.my, profile)
-      // Invalidate 'me' to get updated roles
-      void qc.invalidateQueries({ queryKey: ['auth', 'me'] })
+
+      // 2. Rotate the JWT — the old token only carries BUYER role.
+      //    Call /auth/refresh with the stored refresh token to get a
+      //    new access token that includes SELLER. This is the same
+      //    approach used by the mobile app (apps/mobile/src/hooks/useSellers.ts).
+      try {
+        const stored = tokenStorage.getRefresh()
+        if (stored) {
+          const { data } = await api.post<{
+            data: { accessToken: string; refreshToken: string }
+          }>('/auth/refresh', { refreshToken: stored })
+          tokenStorage.setTokens(data.data.accessToken, data.data.refreshToken)
+        }
+      } catch {
+        // Refresh failed — user will need to log out and back in.
+        // The BecomeSellerPage shows an error message via onError.
+      }
+
+      // 3. Re-fetch /auth/me so React Query cache reflects SELLER role.
+      await qc.refetchQueries({ queryKey: ['auth', 'me'] })
+
+      // 4. Invalidate my-listings cache since seller now has the role.
+      void qc.invalidateQueries({ queryKey: ['listings', 'mine'] })
     },
   })
 }

@@ -3,32 +3,16 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Eye, EyeOff, AlertCircle, ShoppingBag } from 'lucide-react'
+import { Eye, EyeOff, AlertCircle } from 'lucide-react'
 import { useLogin } from '@/hooks/useAuth'
-import { Button } from '@/components/ui/Button'
 import { getApiError } from '@/lib/api'
+import { BrandLogo } from '@/components/brand/BrandLogo'
 
 const schema = z.object({
   identifier: z.string().min(1, 'Email or phone is required'),
   password:   z.string().min(1, 'Password is required'),
 })
 type FormData = z.infer<typeof schema>
-
-// Real-world high quality photos — Ethiopian commerce & city life
-const PHOTOS = [
-  {
-    url: 'https://images.unsplash.com/photo-1588880331179-bc9b93a8cb5e?w=800&h=1000&fit=crop&q=85',
-    caption: 'Connect with sellers across Ethiopia',
-  },
-  {
-    url: 'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=800&h=1000&fit=crop&q=85',
-    caption: 'Discover amazing deals every day',
-  },
-  {
-    url: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800&h=1000&fit=crop&q=85',
-    caption: 'Buy and sell with confidence',
-  },
-]
 
 export function LoginPage() {
   const navigate  = useNavigate()
@@ -69,15 +53,7 @@ export function LoginPage() {
         <div className="relative flex flex-col h-full p-12">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-3 mb-auto">
-            <div className="w-10 h-10 rounded-2xl bg-accent-500 flex items-center justify-center shadow-lg">
-              <ShoppingBag size={20} className="text-white" />
-            </div>
-            <div>
-              <span className="font-extrabold text-2xl text-white tracking-tight">
-                Ethio<span className="text-accent-400">Market</span>
-              </span>
-              <p className="text-gray-400 text-xs -mt-0.5">Ethiopia's #1 Marketplace</p>
-            </div>
+            <BrandLogo size="md" variant="badge" linked={false} />
           </Link>
 
           {/* Hero text */}
@@ -130,19 +106,14 @@ export function LoginPage() {
 
         {/* Mobile logo */}
         <Link to="/" className="flex items-center gap-2 mb-8 lg:hidden">
-          <div className="w-9 h-9 bg-accent-500 rounded-xl flex items-center justify-center shadow">
-            <ShoppingBag size={18} className="text-white" />
-          </div>
-          <span className="font-extrabold text-xl text-gray-900">
-            Ethio<span className="text-accent-500">Market</span>
-          </span>
+          <BrandLogo size="sm" variant="plain" linked={false} />
         </Link>
 
         <div className="w-full max-w-sm">
           {/* Heading */}
           <div className="mb-8">
             <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">Welcome back</h1>
-            <p className="text-gray-400 text-sm mt-1.5">Sign in to your EthioMarket account</p>
+            <p className="text-gray-400 text-sm mt-1.5">Sign in to your Tsige Gebeya account</p>
           </div>
 
           {/* Error */}
@@ -236,7 +207,7 @@ export function LoginPage() {
 
         {/* Footer */}
         <p className="text-xs text-gray-400 mt-12">
-          © 2026 EthioMarket · Made in Ethiopia 🇪🇹
+          © 2026 Tsige Gebeya · Made in Ethiopia 🇪🇹
         </p>
       </div>
     </div>

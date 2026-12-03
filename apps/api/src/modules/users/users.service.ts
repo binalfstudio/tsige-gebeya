@@ -127,7 +127,7 @@ export async function listAddresses(userId: string) {
 }
 
 export async function createAddress(userId: string, input: CreateAddressInput) {
-  // If this is the first address or marked as default, clear existing default
+  // If marked as default, clear any existing default first
   if (input.isDefault) {
     await prisma.address.updateMany({
       where: { userId, isDefault: true },
@@ -140,13 +140,20 @@ export async function createAddress(userId: string, input: CreateAddressInput) {
   const address = await prisma.address.create({
     data: {
       userId,
-      label: input.label,
+      label:         input.label,
       recipientName: input.recipientName,
-      phone: input.phone,
-      locationId: input.locationId,
-      streetAddress: input.streetAddress,
-      latitude: input.latitude,
-      longitude: input.longitude,
+      phone:         input.phone,
+      // Relational fields (web)
+      locationId:    input.locationId    ?? null,
+      streetAddress: input.streetAddress ?? null,
+      latitude:      input.latitude      ?? null,
+      longitude:     input.longitude     ?? null,
+      // Flat fields (mobile)
+      addressLine1:  input.addressLine1  ?? null,
+      addressLine2:  input.addressLine2  ?? null,
+      city:          input.city          ?? null,
+      region:        input.region        ?? null,
+      country:       input.country       ?? 'Ethiopia',
       // Auto-default if it's the first address
       isDefault: input.isDefault ?? count === 0,
     },
@@ -177,14 +184,21 @@ export async function updateAddress(
   return prisma.address.update({
     where: { id: addressId },
     data: {
-      ...(input.label !== undefined && { label: input.label }),
+      ...(input.label         !== undefined && { label:         input.label }),
       ...(input.recipientName !== undefined && { recipientName: input.recipientName }),
-      ...(input.phone !== undefined && { phone: input.phone }),
-      ...(input.locationId !== undefined && { locationId: input.locationId }),
+      ...(input.phone         !== undefined && { phone:         input.phone }),
+      // Relational (web)
+      ...(input.locationId    !== undefined && { locationId:    input.locationId }),
       ...(input.streetAddress !== undefined && { streetAddress: input.streetAddress }),
-      ...(input.latitude !== undefined && { latitude: input.latitude }),
-      ...(input.longitude !== undefined && { longitude: input.longitude }),
-      ...(input.isDefault !== undefined && { isDefault: input.isDefault }),
+      ...(input.latitude      !== undefined && { latitude:      input.latitude }),
+      ...(input.longitude     !== undefined && { longitude:     input.longitude }),
+      // Flat (mobile)
+      ...(input.addressLine1  !== undefined && { addressLine1:  input.addressLine1 }),
+      ...(input.addressLine2  !== undefined && { addressLine2:  input.addressLine2 }),
+      ...(input.city          !== undefined && { city:          input.city }),
+      ...(input.region        !== undefined && { region:        input.region }),
+      ...(input.country       !== undefined && { country:       input.country }),
+      ...(input.isDefault     !== undefined && { isDefault:     input.isDefault }),
     },
     include: ADDRESS_INCLUDE,
   })

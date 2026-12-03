@@ -5,11 +5,14 @@ import { Ionicons } from '@expo/vector-icons'
 import { useTranslation } from 'react-i18next'
 import { useLanguage } from '@/localization/useLanguage'
 import { useMe, useUpdateProfile } from '@/hooks/useAuth'
-import { colors, spacing, radius, fontSize, fontWeight } from '@/components/ui/theme'
+import { spacing, radius, fontSize, fontWeight, type ThemeColors } from '@/components/ui/theme'
+import { useTheme, useThemedStyles } from '@/theme/ThemeContext'
 import type { AppLanguage } from '@/localization'
 
 export function LanguageScreen() {
   const { t } = useTranslation()
+  const { colors } = useTheme()
+  const styles = useThemedStyles(makeStyles)
   const { language, setLanguage } = useLanguage()
   const { data: me } = useMe()
   const update = useUpdateProfile()
@@ -47,9 +50,9 @@ export function LanguageScreen() {
   )
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   safe:    { flex: 1, backgroundColor: colors.gray50 },
-  section: { backgroundColor: colors.white, borderRadius: radius.lg, margin: spacing.md, overflow: 'hidden' },
+  section: { backgroundColor: colors.card, borderRadius: radius.lg, margin: spacing.md, overflow: 'hidden', borderWidth: 1, borderColor: colors.borderSubtle },
   row:     { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: spacing.lg, borderBottomWidth: 1, borderBottomColor: colors.gray100 },
   rowLast: { borderBottomWidth: 0 },
   label:   { fontSize: fontSize.base, color: colors.gray900, fontWeight: fontWeight.medium },

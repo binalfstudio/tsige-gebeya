@@ -14,13 +14,26 @@ export interface ChangePasswordInput {
   newPassword: string
 }
 
+/**
+ * Unified address input — accepts EITHER the relational form (web)
+ * OR the flat form (mobile).  All fields are optional at the type
+ * level; validation in the Zod schema enforces the "at least one
+ * of the two groups" rule.
+ */
 export interface CreateAddressInput {
-  label: string
+  label:         string
   recipientName: string
-  phone: string
-  locationId: string
-  streetAddress: string
-  latitude?: number
-  longitude?: number
-  isDefault?: boolean
+  phone:         string
+  isDefault?:    boolean
+  // Relational (web)
+  locationId?:    string
+  streetAddress?: string
+  latitude?:      number
+  longitude?:     number
+  // Flat (mobile)
+  addressLine1?: string
+  addressLine2?: string
+  city?:         string
+  region?:       string
+  country?:      string
 }

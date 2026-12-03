@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { ShoppingBag, Facebook, Twitter, Instagram } from 'lucide-react'
+import { Facebook, Twitter, Instagram } from 'lucide-react'
+import { BrandLogo } from '@/components/brand/BrandLogo'
 
 const links = {
   Browse:  [{ l: 'All Listings', t: '/search' }, { l: 'Electronics', t: '/search?categoryId=electronics' }, { l: 'Vehicles', t: '/search?categoryId=vehicles' }, { l: 'Property', t: '/search?categoryId=property' }, { l: 'Fashion', t: '/search?categoryId=fashion' }],
@@ -15,8 +16,7 @@ export function Footer() {
       <div className="border-b border-white/10">
         <div className="container py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <p className="text-white font-bold text-lg">Ready to start selling?</p>
-            <p className="text-gray-500 text-sm">Post your first ad free — reach buyers all over Ethiopia</p>
+            <p className="text-white font-bold text-lg">Ready to start selling?</p>            <p className="text-gray-500 text-sm">Post your first ad free — reach buyers all over Ethiopia</p>
           </div>
           <Link
             to="/auth/register"
@@ -32,17 +32,12 @@ export function Footer() {
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
             <Link to="/" className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 rounded-xl bg-accent-500 flex items-center justify-center">
-                <ShoppingBag size={16} className="text-white" />
-              </div>
-              <span className="font-extrabold text-white text-lg">
-                Ethio<span className="text-accent-400">Market</span>
-              </span>
+              <BrandLogo size="sm" variant="badge" linked={false} />
             </Link>
             <p className="text-sm text-gray-500 leading-relaxed mb-3">
               Ethiopia's trusted marketplace for buying and selling anything.
             </p>
-            <p className="text-sm text-gray-600 font-amharic">ኢትዮጵያ ማርኬት</p>
+            <p className="text-sm text-gray-600 font-amharic">ጽጌ ገበያ</p>
             <div className="flex gap-3 mt-4">
               {[Facebook, Twitter, Instagram].map((Icon, i) => (
                 <a key={i} href="#" className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center text-gray-500 hover:text-white transition-colors">
@@ -67,7 +62,7 @@ export function Footer() {
         </div>
 
         <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-600">
-          <p>© {new Date().getFullYear()} EthioMarket · Made in Ethiopia 🇪🇹</p>
+          <p>© {new Date().getFullYear()} Tsige Gebeya · ጽጌ ገበያ · Made in Ethiopia 🇪🇹</p>
           <p>All prices in Ethiopian Birr (ETB)</p>
         </div>
       </div>

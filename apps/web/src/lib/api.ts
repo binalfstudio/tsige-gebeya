@@ -6,8 +6,9 @@
 // =============================================================
 
 import axios, { AxiosError } from 'axios'
+import { API_BASE } from '@/app/env'
 
-const BASE_URL = '/api/v1'
+const BASE_URL = API_BASE
 
 export const api = axios.create({
   baseURL: BASE_URL,

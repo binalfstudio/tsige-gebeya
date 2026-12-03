@@ -5,7 +5,7 @@
 import { Request, Response, NextFunction } from 'express'
 import { sendSuccess, sendPaginated, sendNoContent } from '@/shared/utils/response'
 import {
-  createListing, getListingByIdOrSlug,
+  createListing, getListingByIdOrSlug, getMyListing,
   browseListings, getMyListings, updateListing,
   publishListing, unpublishListing, markAsSold,
   deleteListing, addListingImage, deleteListingImage,
@@ -50,10 +50,17 @@ export async function handleMyListings(req: Request, res: Response, next: NextFu
   } catch (e) { next(e) }
 }
 
-// GET /api/v1/listings/:id
+// GET /api/v1/listings/:id  (public — ACTIVE or SOLD only)
 export async function handleGetListing(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     sendSuccess(res, await getListingByIdOrSlug(req.params['id'] ?? '', req.user?.id))
+  } catch (e) { next(e) }
+}
+
+// GET /api/v1/listings/:id/draft  (seller-auth — returns any status including DRAFT)
+export async function handleGetDraftListing(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    sendSuccess(res, await getMyListing(req.params['id'] ?? '', req.user!.id))
   } catch (e) { next(e) }
 }
 
@@ -93,11 +100,33 @@ export async function handleDelete(req: Request, res: Response, next: NextFuncti
   } catch (e) { next(e) }
 }
 
-// POST /api/v1/listings/:id/images  (URL-based, for Milestone 3)
+// POST /api/v1/listings/:id/images  (URL-based)
 export async function handleAddImage(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const body = req.body as { url: string; thumbnailUrl?: string; width?: number; height?: number }
     const image = await addListingImage(req.params['id'] ?? '', req.user!.id, body)
+    sendSuccess(res, image, 201)
+  } catch (e) { next(e) }
+}
+
+// POST /api/v1/listings/:id/images/upload  (multipart file upload — Milestone 4)
+export async function handleImageUpload(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const file = req.file
+    if (!file) {
+      res.status(400).json({ error: { code: 'NO_FILE', message: 'No image file provided.' } })
+      return
+    }
+
+    // Store as a relative path so both web (Vite proxy) and mobile (prepends API_URL) work.
+    // Web:    /uploads/listings/foo.jpg  → Vite proxies to http://localhost:4000/uploads/...
+    // Mobile: API_URL + /uploads/listings/foo.jpg  (mobile prepends its base URL)
+    const relativePath = `/uploads/listings/${file.filename}`
+
+    const image = await addListingImage(req.params['id'] ?? '', req.user!.id, {
+      url: relativePath,
+      sizeBytes: file.size,
+    })
     sendSuccess(res, image, 201)
   } catch (e) { next(e) }
 }

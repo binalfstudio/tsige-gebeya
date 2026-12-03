@@ -3,9 +3,10 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Eye, EyeOff, AlertCircle, ShoppingBag, Check } from 'lucide-react'
+import { Eye, EyeOff, AlertCircle, Check } from 'lucide-react'
 import { useRegister, useVerifyEmail } from '@/hooks/useAuth'
 import { getApiError } from '@/lib/api'
+import { BrandLogo } from '@/components/brand/BrandLogo'
 
 const schema = z.object({
   firstName: z.string().min(1, 'Required').max(50),
@@ -104,12 +105,7 @@ export function RegisterPage() {
         <div className="relative flex flex-col h-full p-12 justify-between">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-accent-500 flex items-center justify-center shadow-lg">
-              <ShoppingBag size={20} className="text-white" />
-            </div>
-            <span className="font-extrabold text-2xl text-white tracking-tight">
-              Ethio<span className="text-accent-400">Market</span>
-            </span>
+            <BrandLogo size="md" variant="badge" linked={false} />
           </Link>
 
           {/* Middle — headline */}
@@ -159,13 +155,9 @@ export function RegisterPage() {
       <div className="flex-1 flex flex-col items-center justify-center p-6 sm:p-10 bg-gray-50 overflow-y-auto">
 
         {/* Mobile logo */}
+        {/* Mobile logo */}
         <Link to="/" className="flex items-center gap-2 mb-6 lg:hidden">
-          <div className="w-9 h-9 bg-accent-500 rounded-xl flex items-center justify-center shadow">
-            <ShoppingBag size={18} className="text-white" />
-          </div>
-          <span className="font-extrabold text-xl text-gray-900">
-            Ethio<span className="text-accent-500">Market</span>
-          </span>
+          <BrandLogo size="sm" variant="plain" linked={false} />
         </Link>
 
         <div className="w-full max-w-md">
@@ -175,7 +167,7 @@ export function RegisterPage() {
               {step === 'form' ? 'Create your account' : 'Verify your email'}
             </h1>
             <p className="text-gray-400 text-sm mt-1.5">
-              {step === 'form' ? 'Join EthioMarket for free — no credit card needed' : `We sent a 6-digit code to ${email}`}
+              {step === 'form' ? 'Join Tsige Gebeya for free — no credit card needed' : `We sent a 6-digit code to ${email}`}
             </p>
           </div>
 
@@ -321,7 +313,7 @@ export function RegisterPage() {
           </div>
         </div>
 
-        <p className="text-xs text-gray-400 mt-8">© 2026 EthioMarket · Ethiopia 🇪🇹</p>
+        <p className="text-xs text-gray-400 mt-8">© 2026 Tsige Gebeya · Ethiopia 🇪🇹</p>
       </div>
     </div>
   )

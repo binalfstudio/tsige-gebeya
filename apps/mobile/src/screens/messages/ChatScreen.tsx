@@ -12,7 +12,8 @@ import { api } from '@/lib/api'
 import { getSocket } from '@/lib/socket'
 import { conversationKeys } from '@/hooks/useConversations'
 import { useMe } from '@/hooks/useAuth'
-import { colors, spacing, radius, fontSize, fontWeight } from '@/components/ui/theme'
+import { spacing, radius, fontSize, fontWeight, type ThemeColors } from '@/components/ui/theme'
+import { useTheme, useThemedStyles } from '@/theme/ThemeContext'
 import { timeAgo } from '@/lib/utils'
 import type { RootStackProps } from '@/navigation/types'
 
@@ -29,6 +30,8 @@ interface Message {
 export function ChatScreen({ route }: RootStackProps<'Chat'>) {
   const { conversationId } = route.params
   const { t } = useTranslation()
+  const { colors }  = useTheme()
+  const styles      = useThemedStyles(makeStyles)
   const { data: me }  = useMe()
   const qc            = useQueryClient()
   const [text, setText] = useState('')
@@ -142,7 +145,7 @@ export function ChatScreen({ route }: RootStackProps<'Chat'>) {
         </View>
       </View>
     )
-  }, [me?.id, messages])
+  }, [me?.id, messages, styles])
 
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
@@ -200,8 +203,8 @@ export function ChatScreen({ route }: RootStackProps<'Chat'>) {
   )
 }
 
-const styles = StyleSheet.create({
-  safe:           { flex: 1, backgroundColor: '#f8f9fa' },
+const makeStyles = (colors: ThemeColors) => StyleSheet.create({
+  safe:           { flex: 1, backgroundColor: colors.surface },
   flex:           { flex: 1 },
   loader:         { flex: 1, justifyContent: 'center' },
   listContent:    { padding: spacing.md, paddingBottom: spacing.sm, gap: spacing.xs },
@@ -213,7 +216,7 @@ const styles = StyleSheet.create({
   senderAvatarText:{ fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: colors.brand },
   bubble:         { maxWidth: '75%', borderRadius: 18, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05, shadowRadius: 2, elevation: 1 },
   bubbleMe:       { backgroundColor: colors.brand, borderBottomRightRadius: 4 },
-  bubbleThem:     { backgroundColor: colors.white, borderBottomLeftRadius: 4, borderWidth: 1, borderColor: colors.gray200 },
+  bubbleThem:     { backgroundColor: colors.card, borderBottomLeftRadius: 4, borderWidth: 1, borderColor: colors.gray200 },
   bubbleText:     { fontSize: fontSize.sm, color: colors.gray900, lineHeight: 20 },
   bubbleTextMe:   { color: colors.white },
   msgMeta:        { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 3 },
@@ -221,7 +224,7 @@ const styles = StyleSheet.create({
   msgTimeMe:      { color: 'rgba(255,255,255,0.65)' },
   emptyWrap:      { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 60 },
   emptyText:      { fontSize: fontSize.sm, color: colors.gray400 },
-  inputBar:       { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, padding: spacing.md, borderTopWidth: 1, borderTopColor: colors.gray200, backgroundColor: colors.white },
+  inputBar:       { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, padding: spacing.md, borderTopWidth: 1, borderTopColor: colors.gray200, backgroundColor: colors.card },
   input:          { flex: 1, borderWidth: 1, borderColor: colors.gray200, borderRadius: radius.xl, paddingHorizontal: spacing.md, paddingVertical: spacing.sm + 2, fontSize: fontSize.sm, color: colors.gray900, maxHeight: 120, backgroundColor: colors.gray50 },
   sendBtn:        { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.brand, alignItems: 'center', justifyContent: 'center' },
   sendBtnDisabled:{ backgroundColor: colors.gray300 },

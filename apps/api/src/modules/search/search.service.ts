@@ -8,6 +8,18 @@
 import { Prisma, ListingStatus, ListingCondition } from '@prisma/client'
 import { prisma } from '@/prisma'
 
+// ── Helper: resolve a categoryId to itself + all child IDs ────
+// This ensures clicking a root category (e.g. "Electronics") also
+// returns listings stored under its sub-categories.
+async function resolveCategoryIds(categoryId: string): Promise<string[]> {
+  const children = await prisma.category.findMany({
+    where: { parentId: categoryId, isActive: true },
+    select: { id: true },
+  })
+  const childIds = children.map((c) => c.id)
+  return [categoryId, ...childIds]
+}
+
 // ── Search params ─────────────────────────────────────────────
 
 export interface SearchParams {
@@ -46,8 +58,11 @@ const SEARCH_SELECT = {
   publishedAt: true,
   createdAt: true,
   images: {
-    where: { isPrimary: true },
     select: { url: true, thumbnailUrl: true },
+    orderBy: [
+      { isPrimary: 'desc' as const },
+      { sortOrder: 'asc' as const },
+    ] as Array<{ isPrimary?: 'asc' | 'desc'; sortOrder?: 'asc' | 'desc' }>,
     take: 1,
   },
   category: { select: { id: true, name: true, nameAm: true, slug: true } },
@@ -68,10 +83,16 @@ export async function searchListings(params: SearchParams) {
   const limit = Math.min(params.limit ?? 20, 100)
   const skip  = (page - 1) * limit
 
+  // Resolve categoryId → include the category itself + all its children
+  // so tapping a root category (e.g. "Electronics") shows sub-category listings too.
+  const categoryIds = params.categoryId
+    ? await resolveCategoryIds(params.categoryId)
+    : null
+
   // ── Base where clause ─────────────────────────────────────
   const where: Prisma.ListingWhereInput = {
     status: ListingStatus.ACTIVE,
-    ...(params.categoryId  && { categoryId: params.categoryId }),
+    ...(categoryIds  && { categoryId: { in: categoryIds } }),
     ...(params.locationId  && { locationId: params.locationId }),
     ...(params.condition   && { condition: params.condition }),
     price: {
@@ -174,7 +195,14 @@ export async function getRelatedListings(listingId: string, limit = 6) {
     select: {
       id: true, title: true, titleAm: true, price: true, currency: true,
       condition: true, slug: true, createdAt: true,
-      images: { where: { isPrimary: true }, select: { url: true, thumbnailUrl: true }, take: 1 },
+      images: {
+        select: { url: true, thumbnailUrl: true },
+        orderBy: [
+          { isPrimary: 'desc' as const },
+          { sortOrder: 'asc' as const },
+        ] as Array<{ isPrimary?: 'asc' | 'desc'; sortOrder?: 'asc' | 'desc' }>,
+        take: 1,
+      },
       location: { select: { name: true, nameAm: true } },
     },
     take: limit,

@@ -43,3 +43,15 @@ export function useRelatedListings(listingId: string) {
     enabled: !!listingId,
   })
 }
+
+export function useSearchSuggestions(q: string) {
+  return useQuery({
+    queryKey: ['search', 'suggestions', q],
+    queryFn: async () => {
+      const { data } = await api.get<{ data: string[] }>(`/search/suggestions?q=${encodeURIComponent(q)}`)
+      return data.data
+    },
+    enabled: q.trim().length >= 2,
+    staleTime: 30_000,
+  })
+}

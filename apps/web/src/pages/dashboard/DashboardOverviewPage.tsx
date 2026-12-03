@@ -38,7 +38,7 @@ export function DashboardOverviewPage() {
             <p className="text-gray-400 text-sm mt-1.5">
               {seller
                 ? `${seller.businessName} · ${seller.totalListings} active listings`
-                : 'Start selling on EthioMarket today'}
+                : 'Start selling on Tsige Gebeya today'}
             </p>
           </div>
           {!seller ? (

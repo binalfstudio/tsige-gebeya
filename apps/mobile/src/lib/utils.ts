@@ -26,8 +26,10 @@ export function formatPhone(phone: string | null | undefined): string {
 }
 
 /** Format a date using the active locale. */
-export function formatDate(date: string | Date): string {
+export function formatDate(date: string | Date | null | undefined): string {
+  if (!date) return ''
   const d = typeof date === 'string' ? new Date(date) : date
+  if (!d || isNaN(d.getTime())) return ''
   try {
     return new Intl.DateTimeFormat(currentLocale(), { dateStyle: 'medium' }).format(d)
   } catch {
@@ -36,8 +38,10 @@ export function formatDate(date: string | Date): string {
 }
 
 /** Human-readable relative time in the active locale. */
-export function timeAgo(date: string | Date): string {
+export function timeAgo(date: string | Date | null | undefined): string {
+  if (!date) return ''
   const d = typeof date === 'string' ? new Date(date) : date
+  if (!d || isNaN(d.getTime())) return ''
   const diffMs = d.getTime() - Date.now()
   const abs = Math.abs(diffMs)
 
