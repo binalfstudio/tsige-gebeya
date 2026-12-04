@@ -117,33 +117,53 @@ export class FallbackAIProvider implements AIProvider {
     const lower = raw.toLowerCase()
 
     let categoryName: string | null = null
-    if (/phone|samsung|iphone|laptop|computer/i.test(lower)) categoryName = 'Electronics'
-    else if (/car|toyota|suzuki|vitz/i.test(lower)) categoryName = 'Vehicles'
-    else if (/house|apartment|rent/i.test(lower)) categoryName = 'Property'
+    if (/phone|smartphone|samsung|iphone|laptop|computer|pc|tv|camera|tablet|ipad|electronics/i.test(lower)) categoryName = 'Electronics'
+    else if (/car|toyota|suzuki|vitz|corolla|yaris|hyundai|bajaj|motor|vehicle/i.test(lower)) categoryName = 'Vehicles'
+    else if (/house|apartment|villa|condo|room|rent|office|land|property|bedroom/i.test(lower)) categoryName = 'Property'
+    else if (/dress|kemis|shirt|shoes|sneaker|jacket|fashion|clothing|watch/i.test(lower)) categoryName = 'Fashion'
+    else if (/sofa|bed|chair|table|fridge|furniture|mattress|cabinet/i.test(lower)) categoryName = 'Home & Furniture'
+    else if (/book|textbook|course|tutor|education/i.test(lower)) categoryName = 'Books & Education'
+    else if (/gym|bicycle|bike|treadmill|tent|sport|fitness/i.test(lower)) categoryName = 'Sports & Fitness'
 
-    // Price extraction
-    const priceUnder = lower.match(/(?:under|below|less than|እስከ)\s*([0-9]+)/i)
-    const maxPrice = priceUnder ? parseInt(priceUnder[1]!, 10) : null
+    // Price extraction (supports comma-separated numbers like 15,000 ETB)
+    const parseAmount = (s?: string) => (s ? parseInt(s.replace(/,/g, ''), 10) : null)
+    const priceUnder = lower.match(/(?:under|below|less than|max|budget|up to|እስከ)\s*([0-9][0-9,]*)/i)
+    const priceOver = lower.match(/(?:over|above|more than|min|at least|ከ)\s*([0-9][0-9,]*)/i)
+    const maxPrice = parseAmount(priceUnder?.[1])
+    const minPrice = parseAmount(priceOver?.[1])
 
     const stopWords = new Set([
-      'find', 'me', 'a', 'an', 'the', 'for', 'in', 'of', 'and', 'with', 'to',
-      'i', 'want', 'need', 'looking', 'please', 'sale', 'good', 'condition',
+      'find', 'me', 'a', 'an', 'the', 'for', 'in', 'of', 'and', 'with', 'to', 'on', 'at', 'or',
+      'i', 'want', 'need', 'looking', 'please', 'sale', 'good', 'best', 'great', 'nice', 'new',
+      'condition', 'affordable', 'cheap', 'cheapest', 'under', 'below', 'less', 'than', 'over',
+      'above', 'more', 'max', 'min', 'budget', 'price', 'etb', 'birr', 'work', 'programming',
+      'office', 'gaming', 'school', 'home', 'bedroom', 'bedrooms', 'rent', 'buy', 'show', 'give',
       'addis', 'ababa', 'adama', 'hawassa', 'bahir', 'dar', 'dire', 'dawa', 'bole',
-      'እፈልጋለሁ', 'የምፈልገው', 'ፈልግልኝ', 'የ', 'በ', 'ለ', 'አዲስ', 'አበባ'
+      'እፈልጋለሁ', 'የምፈልገው', 'ፈልግልኝ', 'የ', 'በ', 'ለ', 'አዲስ', 'አበባ', 'እስከ', 'ብር',
     ])
+
+    const normalizeWord = (w: string): string => {
+      const lw = w.toLowerCase()
+      if (lw === 'smartphones' || lw === 'smartphone' || lw === 'phones') return 'phone'
+      if (lw.length > 4 && lw.endsWith('s') && !lw.endsWith('ss')) return lw.slice(0, -1)
+      return lw
+    }
+
     const keywords = raw
       .replace(/[^\w\s\u1200-\u137F]/gi, ' ')
       .trim()
       .split(/\s+/)
-      .filter((w) => w.length > 1 && !stopWords.has(w.toLowerCase()))
+      .map(normalizeWord)
+      .filter((w) => w.length > 1 && !/^\d+$/.test(w) && !stopWords.has(w))
 
-    const cleanSearch = keywords.slice(0, 2).join(' ') || raw
+    const uniqueKeywords = Array.from(new Set(keywords))
+    const cleanSearch = uniqueKeywords[0] ?? ''
 
     return {
-      keywords,
+      keywords: uniqueKeywords,
       categoryName,
       locationName: /addis|bole|sarbet/i.test(lower) ? 'Addis Ababa' : null,
-      minPrice: null,
+      minPrice,
       maxPrice,
       condition: null,
       language: /[\u1200-\u137F]/.test(raw) ? ('am' as const) : ('en' as const),

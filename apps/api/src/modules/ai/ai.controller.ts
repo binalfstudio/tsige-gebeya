@@ -80,12 +80,14 @@ export async function handleBuyerAssist(
     const parsed = BuyerAssistSchema.safeParse(req.body)
     if (!parsed.success) throw new ValidationError('Invalid query', parsed.error.issues)
 
-    await checkDailyLimit(req.user!.id, AIRequestType.BUYER_ASSIST, 50)
+    if (req.user?.id) {
+      await checkDailyLimit(req.user.id, AIRequestType.BUYER_ASSIST, 50)
+    }
 
     const result = await aiService.runBuyerAssistant(
       parsed.data.query,
       prisma,
-      req.user!.id,
+      req.user?.id,
     )
 
     sendSuccess(res, result)

@@ -178,7 +178,7 @@ class AIService {
   async runBuyerAssistant(
     query: string,
     prisma: PrismaClient,
-    userId: string,
+    userId?: string,
   ) {
     // Step 1: parse NL query
     const parseResult = await this.executeWithFallback<z.infer<typeof ParsedQuerySchema>>({
@@ -200,17 +200,59 @@ class AIService {
       if (cat) categoryId = cat.id
     }
 
-    // Step 3: real DB search
+    // Step 3: real DB search with progressive relaxation so natural-language queries find matches
     const { searchListings } = await import('@/modules/search/search.service')
-    const searchResult = await searchListings({
-      q:         parsed.searchQuery || parsed.keywords.join(' '),
+    const baseFilters = {
       categoryId,
-      minPrice:  parsed.minPrice  ?? undefined,
-      maxPrice:  parsed.maxPrice  ?? undefined,
+      minPrice:  parsed.minPrice ?? undefined,
+      maxPrice:  parsed.maxPrice ?? undefined,
       condition: (parsed.condition ?? undefined) as never,
       limit:     12,
       page:      1,
+    }
+
+    let searchResult = await searchListings({
+      ...baseFilters,
+      q: parsed.searchQuery || parsed.keywords[0] || undefined,
     })
+
+    // Try individual keywords if multi-word phrase or primary keyword returned nothing
+    if (searchResult.listings.length === 0 && parsed.keywords.length > 0) {
+      for (const kw of parsed.keywords) {
+        const kwResult = await searchListings({ ...baseFilters, q: kw })
+        if (kwResult.listings.length > 0) {
+          searchResult = kwResult
+          break
+        }
+      }
+    }
+
+    // Fall back to category + price range if keyword text was too specific
+    if (searchResult.listings.length === 0 && categoryId) {
+      searchResult = await searchListings(baseFilters)
+    }
+
+    // If strict budget yielded 0 results, return closest options sorted by price instead of empty
+    if (searchResult.listings.length === 0 && (parsed.maxPrice !== null || parsed.minPrice !== null)) {
+      searchResult = await searchListings({
+        categoryId,
+        q: parsed.searchQuery || parsed.keywords[0] || undefined,
+        condition: (parsed.condition ?? undefined) as never,
+        sortBy: parsed.maxPrice !== null ? 'price' : 'publishedAt',
+        sortOrder: parsed.maxPrice !== null ? 'asc' : 'desc',
+        limit: 12,
+        page: 1,
+      })
+      if (searchResult.listings.length === 0 && categoryId) {
+        searchResult = await searchListings({
+          categoryId,
+          sortBy: 'price',
+          sortOrder: 'asc',
+          limit: 12,
+          page: 1,
+        })
+      }
+    }
 
     if (searchResult.listings.length === 0) {
       await this.logRequest(prisma, {
@@ -300,7 +342,11 @@ class AIService {
 
   // ── Internal ─────────────────────────────────────────────────
 
-  private async logRequest(prisma: PrismaClient, log: AIRequestLog): Promise<{ id: string }> {
+  private async logRequest(
+    prisma: PrismaClient,
+    log: Omit<AIRequestLog, 'userId'> & { userId?: string },
+  ): Promise<{ id: string }> {
+    if (!log.userId) return { id: 'guest' }
     try {
       return await prisma.aIRequest.create({
         data: {

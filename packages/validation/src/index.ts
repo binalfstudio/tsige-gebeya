@@ -67,6 +67,8 @@ export const RegisterSchema = z
       .max(50, 'Last name is too long')
       .trim(),
     preferredLanguage: z.enum(['en', 'am']).default('en'),
+    role: z.enum(['BUYER', 'SELLER']).default('BUYER'),
+    businessName: z.string().max(120, 'Store name is too long').trim().optional(),
   })
   .refine((data) => data.email || data.phone, {
     message: 'Either email or phone number is required',
