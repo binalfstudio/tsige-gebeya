@@ -19,33 +19,43 @@ function getChapaKey(): string {
     ?? process.env.CHAPA_SECRET_KEY ?? ''
 }
 
-async function chapaPost(path: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
-  const resp = await fetch(`${CHAPA_BASE}${path}`, {
-    method: 'POST',
-    headers: {
+async function chapaRequest(
+  path: string,
+  init: { method?: 'GET' | 'POST'; body?: Record<string, unknown> } = {},
+): Promise<Record<string, unknown>> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 15_000)
+
+  try {
+    const headers: Record<string, string> = {
       Authorization: `Bearer ${getChapaKey()}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(15_000),
-  })
-  if (!resp.ok) {
-    const text = await resp.text().catch(() => '')
-    throw new Error(`Chapa API ${resp.status}: ${text}`)
+    }
+    if (init.body !== undefined) {
+      headers['Content-Type'] = 'application/json'
+    }
+
+    const resp = await fetch(`${CHAPA_BASE}${path}`, {
+      method: init.method ?? 'GET',
+      headers,
+      body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+      signal: controller.signal,
+    })
+    if (!resp.ok) {
+      const text = await resp.text().catch(() => '')
+      throw new Error(`Chapa API ${resp.status}: ${text}`)
+    }
+    return await (resp.json() as Promise<Record<string, unknown>>)
+  } finally {
+    clearTimeout(timer)
   }
-  return resp.json() as Promise<Record<string, unknown>>
+}
+
+async function chapaPost(path: string, body: Record<string, unknown>): Promise<Record<string, unknown>> {
+  return chapaRequest(path, { method: 'POST', body })
 }
 
 async function chapaGet(path: string): Promise<Record<string, unknown>> {
-  const resp = await fetch(`${CHAPA_BASE}${path}`, {
-    headers: { Authorization: `Bearer ${getChapaKey()}` },
-    signal: AbortSignal.timeout(15_000),
-  })
-  if (!resp.ok) {
-    const text = await resp.text().catch(() => '')
-    throw new Error(`Chapa API ${resp.status}: ${text}`)
-  }
-  return resp.json() as Promise<Record<string, unknown>>
+  return chapaRequest(path, { method: 'GET' })
 }
 
 // ── Initiate Chapa payment for an order ──────────────────────
