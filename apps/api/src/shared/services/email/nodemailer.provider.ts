@@ -11,22 +11,31 @@ import { FROM } from './templates'
 
 export class NodemailerProvider implements EmailProvider {
   private readonly transporter: Transporter<SentMessageInfo>
+  private readonly configured: boolean
 
   constructor() {
+    this.configured = Boolean(config.EMAIL_SMTP_USER && config.EMAIL_SMTP_PASS)
     const transportOptions: SMTPTransport.Options = {
       host: config.EMAIL_SMTP_HOST,
       port: config.EMAIL_SMTP_PORT,
       secure: config.EMAIL_SMTP_SECURE,
-      auth:
-        config.EMAIL_SMTP_USER && config.EMAIL_SMTP_PASS
-          ? { user: config.EMAIL_SMTP_USER, pass: config.EMAIL_SMTP_PASS }
-          : undefined,
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 15_000,
+      auth: this.configured
+        ? { user: config.EMAIL_SMTP_USER, pass: config.EMAIL_SMTP_PASS }
+        : undefined,
     }
     this.transporter = nodemailer.createTransport(transportOptions)
   }
 
   async send(options: SendEmailOptions): Promise<void> {
     const { to, subject, text, html } = options
+
+    if (!this.configured) {
+      logger.info({ to, subject }, 'SMTP credentials not configured — skipping email send')
+      return
+    }
 
     try {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment

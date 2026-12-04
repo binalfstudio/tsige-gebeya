@@ -96,6 +96,10 @@ function buildTokens(userId: string, roles: UserRole[]): AuthTokenPair {
   }
 }
 
+function isEmailVerificationRequired(): boolean {
+  return config.NODE_ENV !== 'development' && Boolean(config.EMAIL_SMTP_USER && config.EMAIL_SMTP_PASS)
+}
+
 function assertAccountActive(status: AccountStatus): void {
   if (status === AccountStatus.SUSPENDED) throw new AccountSuspendedError()
   if (status === AccountStatus.BANNED) throw new AccountBannedError()
@@ -132,6 +136,8 @@ export async function register(input: RegisterInput): Promise<{ userId: string }
 
   const passwordHash = await hashPassword(password)
 
+  const autoActivate = !isEmailVerificationRequired()
+
   const user = await prisma.$transaction(async (tx) => {
     const created = await tx.user.create({
       data: {
@@ -141,9 +147,9 @@ export async function register(input: RegisterInput): Promise<{ userId: string }
         firstName,
         lastName,
         preferredLanguage,
-        // In development, auto-activate so you can test without SMTP
-        status: config.NODE_ENV === 'development' ? AccountStatus.ACTIVE : AccountStatus.PENDING_VERIFICATION,
-        emailVerified: config.NODE_ENV === 'development' ? true : false,
+        // Auto-activate when running in dev or when SMTP credentials are not configured
+        status: autoActivate ? AccountStatus.ACTIVE : AccountStatus.PENDING_VERIFICATION,
+        emailVerified: autoActivate,
         phoneVerified: false,
         roles: {
           create: role === 'SELLER'
@@ -168,13 +174,11 @@ export async function register(input: RegisterInput): Promise<{ userId: string }
     return created
   })
 
-  // Send verification OTP only in non-dev environments
-  if (email && config.NODE_ENV !== 'development') {
+  // Send verification OTP only when email verification is actively configured
+  if (email && !autoActivate) {
     await sendEmailVerificationOTP(user.id, email, firstName, preferredLanguage as 'en' | 'am')
-  }
-
-  if (config.NODE_ENV === 'development') {
-    logger.info({ userId: user.id, email, role }, '🚀 DEV MODE: Account auto-activated — no email verification needed')
+  } else {
+    logger.info({ userId: user.id, email, role }, 'Account auto-activated — email verification skipped')
   }
 
   logger.info({ userId: user.id, role }, 'User registered')
@@ -255,17 +259,18 @@ export async function login(input: LoginInput): Promise<AuthResult> {
     throw new InvalidCredentialsError()
   }
 
-  // In dev mode, skip account status check for easier testing
-  if (config.NODE_ENV !== 'development') {
-    assertAccountActive(user.status)
-  } else if (user.status === AccountStatus.BANNED || user.status === AccountStatus.DEACTIVATED) {
+  const shouldAutoActivatePending =
+    !isEmailVerificationRequired() && user.status === AccountStatus.PENDING_VERIFICATION
+
+  // Enforce full account status checks except when auto-activating pending users without SMTP
+  if (!shouldAutoActivatePending) {
     assertAccountActive(user.status)
   }
 
   const roles = user.roles.map((r) => r.role)
   const tokens = buildTokens(user.id, roles)
 
-  await prisma.$transaction([
+  const [, updatedUser] = await prisma.$transaction([
     // Create new session
     prisma.session.create({
       data: {
@@ -274,15 +279,22 @@ export async function login(input: LoginInput): Promise<AuthResult> {
         expiresAt: new Date(Date.now() + REFRESH_TOKEN_EXPIRES_DAYS * 86_400_000),
       },
     }),
-    // Update last login timestamp
+    // Update last login timestamp (and activate pending accounts when email verification is disabled)
     prisma.user.update({
       where: { id: user.id },
-      data: { lastLoginAt: new Date() },
+      data: shouldAutoActivatePending
+        ? {
+            lastLoginAt: new Date(),
+            status: AccountStatus.ACTIVE,
+            emailVerified: user.email ? true : user.emailVerified,
+          }
+        : { lastLoginAt: new Date() },
+      include: { roles: true },
     }),
   ])
 
   logger.info({ userId: user.id }, 'User logged in')
-  return { tokens, user: toSafeUser(user) }
+  return { tokens, user: toSafeUser(updatedUser) }
 }
 
 // ── Refresh ───────────────────────────────────────────────────
