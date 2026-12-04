@@ -10,6 +10,7 @@
 // =============================================================
 
 import { PrismaClient, LocationLevel, AttributeType } from '@prisma/client'
+import { seedListings } from './seed-listings'
 
 const prisma = new PrismaClient()
 
@@ -492,6 +493,8 @@ async function main() {
   console.log(`✅ Categories seeded: ${totalCats} total (root + subcategories)`)
 
   await seedCategoryAttributes(slugToId)
+
+  await seedListings(prisma, { reset: false })
 
   console.log('\n✅ Seed complete.\n')
 }

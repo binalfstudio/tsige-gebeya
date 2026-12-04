@@ -1308,17 +1308,28 @@ function pick<T>(arr: T[], i: number): T {
 // MAIN
 // ─────────────────────────────────────────────────────────────
 
-async function main() {
-  console.log('\n🗑️  Deleting all existing listings...')
-  // deleteMany cascades to ListingImage and ListingAttribute via Prisma schema
-  const deleted = await prisma.listing.deleteMany({})
-  console.log(`   ✅ Deleted ${deleted.count} listings\n`)
+export async function seedListings(
+  prismaClient: PrismaClient,
+  options: { reset?: boolean } = {},
+): Promise<number> {
+  if (!options.reset) {
+    const existingCount = await prismaClient.listing.count()
+    if (existingCount > 0) {
+      console.log(`⏭️  Skipping listing seed (${existingCount} listings already exist).`)
+      return 0
+    }
+  } else {
+    console.log('\n🗑️  Deleting all existing listings...')
+    // deleteMany cascades to ListingImage and ListingAttribute via Prisma schema
+    const deleted = await prismaClient.listing.deleteMany({})
+    console.log(`   ✅ Deleted ${deleted.count} listings\n`)
+  }
 
   // ── Find or create a seller user ──────────────────────────
   console.log('👤 Finding seller account...')
 
   // Try to find an existing seller profile
-  let sellerProfile = await prisma.sellerProfile.findFirst({
+  let sellerProfile = await prismaClient.sellerProfile.findFirst({
     include: { user: true },
   })
 
@@ -1326,8 +1337,10 @@ async function main() {
     console.log('   No seller found — creating demo seller...')
     const passwordHash = await bcrypt.hash('Demo1234!', 10)
 
-    const demoUser = await prisma.user.create({
-      data: {
+    const demoUser = await prismaClient.user.upsert({
+      where: { email: 'demo.seller@ethiomarket.com' },
+      update: {},
+      create: {
         email: 'demo.seller@ethiomarket.com',
         passwordHash,
         firstName: 'Demo',
@@ -1337,12 +1350,16 @@ async function main() {
       },
     })
     // Assign SELLER role
-    await prisma.userRole_Assignment.create({
-      data: { userId: demoUser.id, role: 'SELLER' },
+    await prismaClient.userRole_Assignment.upsert({
+      where: { userId_role: { userId: demoUser.id, role: 'SELLER' } },
+      update: {},
+      create: { userId: demoUser.id, role: 'SELLER' },
     })
 
-    sellerProfile = await prisma.sellerProfile.create({
-      data: {
+    sellerProfile = await prismaClient.sellerProfile.upsert({
+      where: { userId: demoUser.id },
+      update: {},
+      create: {
         userId: demoUser.id,
         businessName: 'EthioMarket Demo Store',
         isVerified: true,
@@ -1360,14 +1377,14 @@ async function main() {
   // ── Load all categories and locations ─────────────────────
   console.log('\n📦 Loading categories and locations...')
 
-  const allCategories = await prisma.category.findMany({
+  const allCategories = await prismaClient.category.findMany({
     where: { isActive: true },
     select: { id: true, slug: true, parentId: true, name: true },
   })
 
   const slugToId = new Map(allCategories.map((c) => [c.slug, c.id]))
 
-  const allLocations = await prisma.location.findMany({
+  const allLocations = await prismaClient.location.findMany({
     where: { isActive: true },
     select: { id: true, name: true },
   })
@@ -1376,7 +1393,6 @@ async function main() {
     throw new Error('No locations found — run the main seed first: pnpm --filter api prisma:seed')
   }
 
-  const conditions: ListingCondition[] = ['NEW', 'LIKE_NEW', 'GOOD', 'FAIR']
   const publishedAt = new Date()
   const expiresAt = new Date()
   expiresAt.setDate(expiresAt.getDate() + 60)
@@ -1412,7 +1428,7 @@ async function main() {
         .replace(/-$/, '')
       const slug = `${slugBase}-${Date.now()}-${i}`
 
-      const listing = await prisma.listing.create({
+      await prismaClient.listing.create({
         data: {
           sellerId,
           categoryId: catId,
@@ -1445,11 +1461,14 @@ async function main() {
   }
 
   console.log(`\n🎉 Done! Created ${totalCreated} listings across ${Object.keys(listingsByCategorySlug).length} categories.\n`)
+  return totalCreated
 }
 
-main()
-  .catch((err) => {
-    console.error('❌ Seed failed:', err)
-    process.exit(1)
-  })
-  .finally(() => prisma.$disconnect())
+if (require.main === module) {
+  seedListings(prisma, { reset: true })
+    .catch((err) => {
+      console.error('❌ Seed failed:', err)
+      process.exit(1)
+    })
+    .finally(() => prisma.$disconnect())
+}

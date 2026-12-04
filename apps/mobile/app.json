@@ -40,7 +40,7 @@
       ]
     ],
     "extra": {
-      "apiUrl": "http://192.168.137.77:4000/api/v1",
+      "apiUrl": "https://tsige-api.onrender.com/api/v1",
       "eas": {
         "projectId": "55115181-74eb-4ea0-9d64-9a73acf9f91a"
       }

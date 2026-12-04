@@ -15,13 +15,14 @@ import axios, { AxiosError } from 'axios'
 import * as SecureStore from 'expo-secure-store'
 import Constants from 'expo-constants'
 
-const ENV_API_URL = (process.env as Record<string, string | undefined>)['EXPO_PUBLIC_API_URL']
+// Static dot notation is required so Babel's inline-env plugin substitutes EXPO_PUBLIC_API_URL in release builds.
+const ENV_API_URL = process.env.EXPO_PUBLIC_API_URL
 const EXTRA_API_URL = (Constants.expoConfig?.extra as { apiUrl?: string } | undefined)?.apiUrl
 
-// Dynamic host extraction: Expo communicates the host IP via hostUri
+// Dynamic host extraction (dev only): Expo communicates the host IP via hostUri
 let dynamicApiUrl: string | undefined
 const hostUri = Constants.expoConfig?.hostUri || (Constants as any).manifest2?.extra?.expoGo?.debuggerHost || (Constants as any).manifest?.debuggerHost
-if (hostUri) {
+if (__DEV__ && hostUri) {
   const host = hostUri.split(':')[0]
   if (host && !host.startsWith('192.168.56.')) {
     dynamicApiUrl = `http://${host}:4000/api/v1`
@@ -31,7 +32,7 @@ if (hostUri) {
 // Ignore VirtualBox / unusable network adapters
 const cleanEnvUrl = (ENV_API_URL && !ENV_API_URL.includes('192.168.56.')) ? ENV_API_URL : undefined
 
-const API_URL = cleanEnvUrl ?? dynamicApiUrl ?? EXTRA_API_URL ?? 'http://10.0.2.2:4000/api/v1'
+const API_URL = cleanEnvUrl ?? dynamicApiUrl ?? EXTRA_API_URL ?? 'https://tsige-api.onrender.com/api/v1'
 
 export { API_URL }
 
@@ -50,7 +51,7 @@ export function setSessionExpiredHandler(handler: SessionExpiredHandler | null):
 export const api = axios.create({
   baseURL: API_URL,
   headers: { 'Content-Type': 'application/json' },
-  timeout: 20000,
+  timeout: 65000,
 })
 
 // ── Token storage ─────────────────────────────────────────────
