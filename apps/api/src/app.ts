@@ -15,6 +15,7 @@ import fs from 'fs'
 
 import { config, corsOrigins, isDev } from '@/config'
 import { logger } from '@/shared/utils/logger'
+import { findStoredMedia } from '@/shared/services/storage/media-store'
 import { requestIdMiddleware } from '@/shared/middleware/requestId.middleware'
 import { errorMiddleware } from '@/shared/middleware/error.middleware'
 import { generalRateLimit } from '@/shared/middleware/rateLimit.middleware'
@@ -66,6 +67,8 @@ export function createApp(): Application {
         },
       },
       crossOriginEmbedderPolicy: false, // Allow embedding marketplace images
+      // Web & Admin run on separate origins and load /uploads/* images in <img> tags
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
     }),
   )
 
@@ -142,7 +145,24 @@ export function createApp(): Application {
   // Images are stored in public/uploads/... so we serve /uploads → public/uploads/
   const uploadsDir = path.join(publicDir, 'uploads')
   if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true })
-  app.use('/uploads', express.static(uploadsDir))
+  app.use('/uploads', express.static(uploadsDir, { maxAge: '30d' }))
+
+  // Fallback to PostgreSQL-backed MediaFile when container disk was reset on deploy/sleep
+  app.get('/uploads/*', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const media = await findStoredMedia(req.path)
+      if (!media) {
+        next()
+        return
+      }
+      res.setHeader('Content-Type', media.mimeType)
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin')
+      res.send(media.data)
+    } catch (err) {
+      next(err)
+    }
+  })
 
   // ── Global rate limiting ──────────────────────────────────────
   app.use('/api/', generalRateLimit)

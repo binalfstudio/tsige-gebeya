@@ -14,6 +14,7 @@ import {
 } from '@/shared/utils/errors'
 import { parsePagination } from '@/shared/utils/pagination'
 import { logger } from '@/shared/utils/logger'
+import { deleteStoredMedia } from '@/shared/services/storage/media-store'
 import type { Request } from 'express'
 import type { CreateListingInput, UpdateListingInput, ListingQueryParams } from './listings.types'
 
@@ -526,11 +527,12 @@ export async function deleteListingImage(
 
   const image = await prisma.listingImage.findFirst({
     where: { id: imageId, listingId },
-    select: { id: true, isPrimary: true },
+    select: { id: true, url: true, isPrimary: true },
   })
   if (!image) throw new NotFoundError('Image not found.', 'IMAGE_NOT_FOUND')
 
   await prisma.listingImage.delete({ where: { id: imageId } })
+  await deleteStoredMedia(image.url)
 
   // Promote next image to primary if deleted was primary
   if (image.isPrimary) {

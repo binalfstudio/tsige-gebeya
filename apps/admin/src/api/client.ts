@@ -1,7 +1,23 @@
 import axios from 'axios'
 
+const API_BASE = import.meta.env.VITE_API_URL ?? '/api/v1'
+const API_ORIGIN = API_BASE.startsWith('http')
+  ? API_BASE.replace(/\/api\/v\d+\/?$/, '')
+  : ''
+
+export function resolveMediaUrl(url?: string | null): string {
+  if (!url) return ''
+  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('data:') || url.startsWith('blob:')) {
+    return url
+  }
+  if (url.startsWith('/uploads/') && API_ORIGIN) {
+    return `${API_ORIGIN}${url}`
+  }
+  return url
+}
+
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? '/api/v1',
+  baseURL: API_BASE,
   headers: {
     'Content-Type': 'application/json',
   },

@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express'
 import { sendSuccess } from '@/shared/utils/response'
 import { ValidationError } from '@/shared/utils/errors'
+import { persistUploadedMedia } from '@/shared/services/storage/media-store'
 import { z } from 'zod'
 import { OrderStatus } from '@prisma/client'
 import {
@@ -81,6 +82,7 @@ export async function handleUploadReceipt(req: Request, res: Response) {
 
   if (file) {
     receiptUrl = `/uploads/receipts/${file.filename}`
+    await persistUploadedMedia(file.path, receiptUrl, file.mimetype)
   }
 
   if (!receiptUrl) {

@@ -5,6 +5,7 @@ import {
   updateAdminOrderStatus,
   AdminOrderItem,
 } from '../api/admin.api'
+import { resolveMediaUrl } from '../api/client'
 import { Badge } from '../components/ui/Badge'
 import {
   Search,
@@ -129,7 +130,7 @@ export const OrdersPage: React.FC = () => {
                         <div className="w-10 h-10 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
                           {order.listing.images?.[0]?.url ? (
                             <img
-                              src={order.listing.images[0].url}
+                              src={resolveMediaUrl(order.listing.images[0].url)}
                               alt={order.listing.title}
                               className="w-full h-full object-cover"
                             />

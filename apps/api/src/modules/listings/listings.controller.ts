@@ -13,6 +13,7 @@ import {
 } from './listings.service'
 import type { CreateListingInput, UpdateListingInput, ListingQueryParams } from './listings.types'
 import { ListingStatus, ListingCondition } from '@prisma/client'
+import { persistUploadedMedia } from '@/shared/services/storage/media-store'
 
 // GET /api/v1/listings
 export async function handleBrowse(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -122,10 +123,11 @@ export async function handleImageUpload(req: Request, res: Response, next: NextF
     // Web:    /uploads/listings/foo.jpg  → Vite proxies to http://localhost:4000/uploads/...
     // Mobile: API_URL + /uploads/listings/foo.jpg  (mobile prepends its base URL)
     const relativePath = `/uploads/listings/${file.filename}`
+    const sizeBytes = await persistUploadedMedia(file.path, relativePath, file.mimetype)
 
     const image = await addListingImage(req.params['id'] ?? '', req.user!.id, {
       url: relativePath,
-      sizeBytes: file.size,
+      sizeBytes,
     })
     sendSuccess(res, image, 201)
   } catch (e) { next(e) }

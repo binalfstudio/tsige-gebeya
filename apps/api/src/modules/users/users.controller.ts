@@ -16,6 +16,7 @@ import {
   setDefaultAddress,
 } from './users.service'
 import type { UpdateProfileInput, ChangePasswordInput, CreateAddressInput } from './users.types'
+import { persistUploadedMedia } from '@/shared/services/storage/media-store'
 
 export async function handleGetProfile(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
@@ -86,6 +87,7 @@ export async function handleAvatarUpload(req: Request, res: Response, next: Next
       return
     }
     const avatarUrl = `/uploads/avatars/${req.file.filename}`
+    await persistUploadedMedia(req.file.path, avatarUrl, req.file.mimetype)
     const user = await updateProfile(req.user!.id, { avatarUrl })
     sendSuccess(res, { avatarUrl, user })
   } catch (err) { next(err) }

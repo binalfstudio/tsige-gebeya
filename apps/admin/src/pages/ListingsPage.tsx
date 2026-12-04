@@ -5,6 +5,7 @@ import {
   updateAdminListingStatus,
   AdminListing,
 } from '../api/admin.api'
+import { resolveMediaUrl } from '../api/client'
 import { Badge } from '../components/ui/Badge'
 import { Modal } from '../components/ui/Modal'
 import {
@@ -137,7 +138,7 @@ export const ListingsPage: React.FC = () => {
                         <div className="w-11 h-11 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
                           {item.images?.[0]?.url ? (
                             <img
-                              src={item.images[0].url}
+                              src={resolveMediaUrl(item.images[0].url)}
                               alt={item.title}
                               className="w-full h-full object-cover"
                             />
@@ -270,7 +271,7 @@ export const ListingsPage: React.FC = () => {
             {selectedListing.images?.[0]?.url && (
               <div className="w-full h-44 rounded-xl overflow-hidden bg-slate-100">
                 <img
-                  src={selectedListing.images[0].url}
+                  src={resolveMediaUrl(selectedListing.images[0].url)}
                   alt={selectedListing.title}
                   className="w-full h-full object-cover"
                 />
