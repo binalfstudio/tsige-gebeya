@@ -93,12 +93,12 @@ export async function adminListListings(params: {
     prisma.listing.findMany({
       where,
       select: {
-        id: true, title: true, status: true, price: true, currency: true,
+        id: true, title: true, description: true, status: true, price: true, currency: true,
         createdAt: true, publishedAt: true, views: true, slug: true,
         category: { select: { name: true } },
         location: { select: { name: true } },
         seller: { select: { id: true, firstName: true, lastName: true, email: true } },
-        images: { select: { url: true, isPrimary: true }, take: 1, orderBy: { isPrimary: 'desc' } },
+        images: { select: { url: true, isPrimary: true }, take: 3, orderBy: { isPrimary: 'desc' } },
       },
       orderBy: { createdAt: 'desc' },
       skip, take,
@@ -108,14 +108,71 @@ export async function adminListListings(params: {
   return { data, pagination: { total, page, limit: take, totalPages: Math.ceil(total / take) } }
 }
 
-export async function adminUpdateListingStatus(listingId: string, status: ListingStatus) {
-  const listing = await prisma.listing.findUnique({ where: { id: listingId }, select: { id: true } })
-  if (!listing) throw new NotFoundError('Listing not found.')
-  return prisma.listing.update({
+export async function adminUpdateListingStatus(
+  listingId: string,
+  status: ListingStatus,
+  moderatorId?: string,
+  reason?: string,
+) {
+  const listing = await prisma.listing.findUnique({
     where: { id: listingId },
-    data: { status, ...(status === 'ACTIVE' ? { publishedAt: new Date() } : {}) },
+    select: { id: true, sellerId: true, title: true, publishedAt: true },
+  })
+  if (!listing) throw new NotFoundError('Listing not found.')
+
+  const now = new Date()
+  const expiresAt = new Date(now)
+  expiresAt.setDate(expiresAt.getDate() + 60)
+
+  const updated = await prisma.listing.update({
+    where: { id: listingId },
+    data: {
+      status,
+      ...(status === 'ACTIVE'
+        ? { publishedAt: listing.publishedAt ?? now, expiresAt }
+        : {}),
+    },
     select: { id: true, status: true, title: true },
   })
+
+  if (moderatorId) {
+    const actionMap: Record<string, 'LISTING_APPROVED' | 'LISTING_REJECTED' | 'LISTING_REMOVED'> = {
+      ACTIVE: 'LISTING_APPROVED',
+      REJECTED: 'LISTING_REJECTED',
+      DELETED: 'LISTING_REMOVED',
+    }
+    const actionType = actionMap[status]
+    if (actionType) {
+      await prisma.moderationAction.create({
+        data: {
+          moderatorId,
+          actionType,
+          targetListingId: listingId,
+          targetUserId: listing.sellerId,
+          reason: reason ?? 'Admin verification decision',
+        },
+      }).catch(() => {})
+    }
+  }
+
+  if (status === 'ACTIVE' || status === 'REJECTED') {
+    await prisma.notification.create({
+      data: {
+        userId: listing.sellerId,
+        type: status === 'ACTIVE' ? 'LISTING_APPROVED' : 'LISTING_REJECTED',
+        title: status === 'ACTIVE' ? 'Product Approved!' : 'Product Not Approved',
+        body:
+          status === 'ACTIVE'
+            ? `"${listing.title}" has been verified by admin and is now live in the marketplace.`
+            : reason
+              ? `"${listing.title}" was not approved: ${reason}`
+              : `"${listing.title}" was not approved by admin. Please review and update it.`,
+        data: { listingId: listing.id },
+      },
+    }).catch(() => {})
+  }
+
+  return updated
 }
 
 // ── Users management ──────────────────────────────────────────

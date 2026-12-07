@@ -26,6 +26,7 @@ import { OrdersScreen }            from '@/screens/orders/OrdersScreen'
 import { OrderDetailScreen }        from '@/screens/orders/OrderDetailScreen'
 import { CheckoutScreen }           from '@/screens/orders/CheckoutScreen'
 import { PromoteListingScreen }     from '@/screens/seller/PromoteListingScreen'
+import { AdminPendingListingsScreen } from '@/screens/admin/AdminPendingListingsScreen'
 
 const Stack = createNativeStackNavigator<RootStackParamList>()
 
@@ -118,7 +119,8 @@ export function RootNavigator() {
       <Stack.Screen name="Orders"          component={OrdersScreen}          options={{ headerShown: false }} />
       <Stack.Screen name="OrderDetail"     component={OrderDetailScreen}     options={{ headerShown: false }} />
       <Stack.Screen name="Checkout"        component={CheckoutScreen}        options={{ headerShown: false }} />
-      <Stack.Screen name="PromoteListing"  component={PromoteListingScreen}  options={{ headerShown: false }} />
+      <Stack.Screen name="PromoteListing"       component={PromoteListingScreen}       options={{ headerShown: false }} />
+      <Stack.Screen name="AdminPendingListings" component={AdminPendingListingsScreen} options={{ headerShown: false }} />
     </Stack.Navigator>
   )
 }

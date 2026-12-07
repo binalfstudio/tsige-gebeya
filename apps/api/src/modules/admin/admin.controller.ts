@@ -31,8 +31,8 @@ export async function handleAdminListings(req: Request, res: Response) {
 }
 
 export async function handleAdminUpdateListing(req: Request, res: Response) {
-  const { status } = req.body as { status: ListingStatus }
-  const result = await adminUpdateListingStatus(req.params.id!, status)
+  const { status, reason } = req.body as { status: ListingStatus; reason?: string }
+  const result = await adminUpdateListingStatus(req.params.id!, status, req.user?.id, reason)
   sendSuccess(res, result)
 }
 

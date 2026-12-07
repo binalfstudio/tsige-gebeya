@@ -286,6 +286,11 @@ export const ListingsPage: React.FC = () => {
               <p className="text-sm font-black text-emerald-600 mt-1">
                 {Number(selectedListing.price).toLocaleString()} {selectedListing.currency}
               </p>
+              {selectedListing.description && (
+                <p className="text-xs text-slate-600 mt-2 whitespace-pre-line line-clamp-4">
+                  {selectedListing.description}
+                </p>
+              )}
             </div>
 
             <div className="grid grid-cols-2 gap-3 p-3 bg-slate-50 rounded-xl">

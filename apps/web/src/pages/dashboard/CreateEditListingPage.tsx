@@ -639,12 +639,12 @@ export function CreateEditListingPage() {
       {/* ── PUBLISH ── */}
       {!!activeId && (
         <div className="mt-5">
-          {canPublish && !isPublished ? (
+          {canPublish && !isPublished && existingListing?.status !== 'PENDING_REVIEW' ? (
             <div className="rounded-2xl p-6 flex items-center justify-between flex-wrap gap-4" style={{ backgroundColor: '#17231D' }}>
               <div>
-                <p className="text-white font-extrabold text-lg">🚀 Ready to publish!</p>
+                <p className="text-white font-extrabold text-lg">🚀 Ready for verification!</p>
                 <p className="text-sm mt-0.5" style={{ color: '#9DB6A8' }}>
-                  {images.length} photo{images.length !== 1 ? 's' : ''} · Your listing is ready to go live
+                  {images.length} photo{images.length !== 1 ? 's' : ''} · Submit to admin for approval before going live
                 </p>
               </div>
               <button
@@ -655,11 +655,15 @@ export function CreateEditListingPage() {
                 style={{ backgroundColor: '#F4A340' }}
               >
                 {publishMut.isPending ? (
-                  <><svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>Publishing…</>
+                  <><svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>Submitting…</>
                 ) : (
-                  <><Eye size={16} /> Publish Listing</>
+                  <><Eye size={16} /> Submit for Review</>
                 )}
               </button>
+            </div>
+          ) : existingListing?.status === 'PENDING_REVIEW' ? (
+            <div className="rounded-2xl p-4 bg-amber-50 border border-amber-200 text-center">
+              <p className="text-sm font-bold text-amber-800">⏳ Pending admin verification — will go live once approved</p>
             </div>
           ) : !canPublish ? (
             <div className="rounded-2xl p-5 text-center" style={{ backgroundColor: '#FFF8ED', border: '1px solid #F4A340/30' }}>

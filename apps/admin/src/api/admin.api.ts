@@ -36,6 +36,7 @@ export interface AdminStats {
 export interface AdminListing {
   id: string
   title: string
+  description?: string
   status: string
   price: string | number
   currency: string
@@ -142,8 +143,12 @@ export async function fetchAdminListings(params?: {
   return res.data.data
 }
 
-export async function updateAdminListingStatus(id: string, status: string): Promise<{ id: string; status: string; title: string }> {
-  const res = await apiClient.patch<{ success: boolean; data: { id: string; status: string; title: string } }>(`/admin/listings/${id}`, { status })
+export async function updateAdminListingStatus(
+  id: string,
+  status: string,
+  reason?: string,
+): Promise<{ id: string; status: string; title: string }> {
+  const res = await apiClient.patch<{ success: boolean; data: { id: string; status: string; title: string } }>(`/admin/listings/${id}`, { status, reason })
   return res.data.data
 }
 

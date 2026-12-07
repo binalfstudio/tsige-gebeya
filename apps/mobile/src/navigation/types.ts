@@ -23,7 +23,8 @@ export type RootStackParamList = {
   Orders:           { initialTab?: 'buyer' | 'seller' } | undefined
   OrderDetail:      { orderId: string }
   Checkout:         { listing: { id: string; title: string; price: number; currency: string; images?: string[] } }
-  PromoteListing:   { listingId: string; listingTitle: string }
+  PromoteListing:       { listingId: string; listingTitle: string }
+  AdminPendingListings: undefined
 }
 
 export type AuthStackParamList = {

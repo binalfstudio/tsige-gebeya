@@ -10,6 +10,7 @@
 // =============================================================
 
 import { PrismaClient, LocationLevel, AttributeType } from '@prisma/client'
+import bcrypt from 'bcryptjs'
 import { seedListings } from './seed-listings'
 
 const prisma = new PrismaClient()
@@ -482,6 +483,40 @@ async function seedCategoryAttributes(slugToId: Map<string, string>) {
 // MAIN
 // ─────────────────────────────────────────────────────────────
 
+async function seedDefaultAdmin() {
+  const existingAdmin = await prisma.userRole_Assignment.findFirst({
+    where: { role: { in: ['ADMIN', 'SUPER_ADMIN'] } },
+    select: { userId: true },
+  })
+  if (existingAdmin) return
+
+  const email = (process.env.ADMIN_EMAIL ?? 'admin@ethiomarket.com').toLowerCase()
+  const password = process.env.ADMIN_PASSWORD ?? 'Password123!'
+  const passwordHash = await bcrypt.hash(password, 12)
+
+  const adminUser = await prisma.user.upsert({
+    where: { email },
+    update: { status: 'ACTIVE', emailVerified: true },
+    create: {
+      email,
+      passwordHash,
+      firstName: 'Platform',
+      lastName: 'Admin',
+      status: 'ACTIVE',
+      emailVerified: true,
+    },
+  })
+
+  for (const role of ['BUYER', 'ADMIN', 'SUPER_ADMIN'] as const) {
+    await prisma.userRole_Assignment.upsert({
+      where: { userId_role: { userId: adminUser.id, role } },
+      update: {},
+      create: { userId: adminUser.id, role },
+    })
+  }
+  console.log(`✅ Default admin seeded: ${email}`)
+}
+
 async function main() {
   console.log('\n🌱 Starting database seed...\n')
 
@@ -495,6 +530,8 @@ async function main() {
   await seedCategoryAttributes(slugToId)
 
   await seedListings(prisma, { reset: false })
+
+  await seedDefaultAdmin()
 
   console.log('\n✅ Seed complete.\n')
 }

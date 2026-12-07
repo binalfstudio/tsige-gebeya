@@ -223,8 +223,17 @@ export async function createListing(sellerId: string, input: CreateListingInput)
 export async function getListingByIdOrSlug(idOrSlug: string, viewerId?: string) {
   const listing = await prisma.listing.findFirst({
     where: {
-      OR: [{ id: idOrSlug }, { slug: idOrSlug }],
-      status: { in: [ListingStatus.ACTIVE, ListingStatus.SOLD] },
+      AND: [
+        { OR: [{ id: idOrSlug }, { slug: idOrSlug }] },
+        viewerId
+          ? {
+              OR: [
+                { status: { in: [ListingStatus.ACTIVE, ListingStatus.SOLD] } },
+                { sellerId: viewerId },
+              ],
+            }
+          : { status: { in: [ListingStatus.ACTIVE, ListingStatus.SOLD] } },
+      ],
     },
     select: {
       ...LISTING_SELECT,
@@ -243,11 +252,13 @@ export async function getListingByIdOrSlug(idOrSlug: string, viewerId?: string) 
     isFavorited = !!fav
   }
 
-  // Increment view count asynchronously (don't await — non-critical)
-  prisma.listing.update({
-    where: { id: listing.id },
-    data: { views: { increment: 1 } },
-  }).catch(() => { /* silent — view count is non-critical */ })
+  // Increment view count asynchronously only for publicly active listings
+  if (listing.status === ListingStatus.ACTIVE) {
+    prisma.listing.update({
+      where: { id: listing.id },
+      data: { views: { increment: 1 } },
+    }).catch(() => { /* silent — view count is non-critical */ })
+  }
 
   return { ...listing, isFavorited }
 }
@@ -393,8 +404,10 @@ export async function updateListing(listingId: string, sellerId: string, input: 
         ...(input.latitude !== undefined && { latitude: input.latitude }),
         ...(input.longitude !== undefined && { longitude: input.longitude }),
         ...(slug && { slug }),
-        // Editing a published listing moves it back to draft for re-review
-        ...(existing.status === ListingStatus.ACTIVE && { status: ListingStatus.DRAFT }),
+        // Editing a published, pending, or rejected listing moves it back to draft for admin re-review
+        ...((existing.status === ListingStatus.ACTIVE ||
+          existing.status === ListingStatus.PENDING_REVIEW ||
+          existing.status === ListingStatus.REJECTED) && { status: ListingStatus.DRAFT }),
       },
       select: LISTING_SELECT,
     })
@@ -406,10 +419,14 @@ export async function updateListing(listingId: string, sellerId: string, input: 
 export async function publishListing(listingId: string, sellerId: string) {
   const existing = await assertOwner(listingId, sellerId)
 
-  const publishable: ListingStatus[] = [ListingStatus.DRAFT, ListingStatus.EXPIRED]
+  const publishable: ListingStatus[] = [
+    ListingStatus.DRAFT,
+    ListingStatus.EXPIRED,
+    ListingStatus.REJECTED,
+  ]
   if (!publishable.includes(existing.status)) {
     throw new BusinessError(
-      `Cannot publish a listing with status "${existing.status}".`,
+      `Cannot submit a listing with status "${existing.status}".`,
       'LISTING_INVALID_STATUS',
     )
   }
@@ -418,25 +435,20 @@ export async function publishListing(listingId: string, sellerId: string) {
   const imageCount = await prisma.listingImage.count({ where: { listingId } })
   if (imageCount === 0) {
     throw new BusinessError(
-      'Please upload at least one image before publishing.',
+      'Please upload at least one image before submitting for review.',
       'LISTING_NO_IMAGES',
     )
   }
 
-  const expiresAt = new Date()
-  expiresAt.setDate(expiresAt.getDate() + 60) // Active for 60 days
-
   const listing = await prisma.listing.update({
     where: { id: listingId },
     data: {
-      status: ListingStatus.ACTIVE,
-      publishedAt: new Date(),
-      expiresAt,
+      status: ListingStatus.PENDING_REVIEW,
     },
     select: LISTING_SELECT,
   })
 
-  logger.info({ sellerId, listingId }, 'Listing published')
+  logger.info({ sellerId, listingId }, 'Listing submitted for admin verification')
   return listing
 }
 

@@ -40,8 +40,8 @@ function resolveImageUri(url: string): string {
 
 function getStatusConfig(colors: ThemeColors): Record<string, { color: string; bg: string; label: string; icon: keyof typeof Ionicons.glyphMap }> {
   return {
-    DRAFT:          { color: colors.gray500,    bg: colors.gray100,     label: 'Draft',     icon: 'document-outline' },
-    PENDING_REVIEW: { color: colors.accentDark, bg: colors.accentLight, label: 'Reviewing', icon: 'time-outline' },
+    DRAFT:          { color: colors.gray500,    bg: colors.gray100,     label: 'Draft',          icon: 'document-outline' },
+    PENDING_REVIEW: { color: colors.accentDark, bg: colors.accentLight, label: 'Pending Review', icon: 'time-outline' },
     ACTIVE:         { color: colors.brand,      bg: colors.brandLight,  label: 'Live',      icon: 'checkmark-circle-outline' },
     PUBLISHED:      { color: colors.brand,      bg: colors.brandLight,  label: 'Live',      icon: 'checkmark-circle-outline' },
     SOLD:           { color: colors.blue700,    bg: colors.blue50,      label: 'Sold',      icon: 'bag-check-outline' },
@@ -68,7 +68,10 @@ export function MyListingsScreen() {
 
   const publishMut = useMutation({
     mutationFn: async (id: string) => { await api.post(`/listings/${id}/publish`) },
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ['listings', 'mine'] }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['listings', 'mine'] })
+      Alert.alert('Submitted for Review', 'Your product has been sent to the admin for verification.')
+    },
     onError:   (err) => Alert.alert('Error', getApiError(err).message),
   })
 
@@ -212,14 +215,16 @@ export function MyListingsScreen() {
                     <Text style={styles.actionChipText}>Edit</Text>
                   </TouchableOpacity>
 
-                  {item.status === 'DRAFT' && (
+                  {(item.status === 'DRAFT' || item.status === 'REJECTED') && (
                     <TouchableOpacity
                       style={[styles.actionChip, styles.chipGreen]}
                       onPress={() => publishMut.mutate(item.id)}
                       disabled={publishMut.isPending}
                     >
                       <Ionicons name="checkmark-circle-outline" size={13} color={colors.brand} />
-                      <Text style={[styles.actionChipText, { color: colors.brand }]}>Publish</Text>
+                      <Text style={[styles.actionChipText, { color: colors.brand }]}>
+                        {item.status === 'REJECTED' ? 'Resubmit' : 'Submit'}
+                      </Text>
                     </TouchableOpacity>
                   )}
 

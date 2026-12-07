@@ -37,6 +37,7 @@ export function ProfileScreen() {
   const { data: seller }            = useMySellerProfile()
   const logout                      = useLogout()
   const isSeller                    = useIsSeller(user)
+  const isAdmin                     = (user?.roles.includes('ADMIN') || user?.roles.includes('SUPER_ADMIN')) ?? false
   const { data: unreadCount = 0 }   = useUnreadNotificationCount()
 
   function handleLogout() {
@@ -281,6 +282,19 @@ export function ProfileScreen() {
             <>
               <MenuDivider />
               <MenuItem icon="sparkles" color="#06b6d4" label="AI Listing Assistant" onPress={() => nav.navigate('AIAssistant')} highlight />
+            </>
+          )}
+          {isAdmin && (
+            <>
+              <MenuDivider />
+              <MenuItem
+                icon="shield-checkmark"
+                color={colors.brand}
+                label="Verify Pending Products"
+                sub="Approve or reject seller uploads"
+                onPress={() => nav.navigate('AdminPendingListings')}
+                highlight
+              />
             </>
           )}
         </View>

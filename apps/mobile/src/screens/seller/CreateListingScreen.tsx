@@ -49,7 +49,6 @@ export function CreateListingScreen({ navigation }: RootStackProps<'CreateListin
 
   const [step,        setStep]        = useState<'details' | 'images' | 'done'>('details')
   const [listingId,   setListingId]   = useState('')
-  const [listingSlug, setListingSlug] = useState('')
   const [images,      setImages]      = useState<Array<{ uri: string; uploaded: boolean }>>([])
 
   const [uploading,   setUploading]   = useState(false)
@@ -100,7 +99,6 @@ export function CreateListingScreen({ navigation }: RootStackProps<'CreateListin
     }, {
       onSuccess: (listing) => {
         setListingId(listing.id)
-        setListingSlug(listing.slug)
         setStep('images')
       },
       onError: (err) => Alert.alert('Error', getApiError(err).message),
@@ -154,10 +152,14 @@ export function CreateListingScreen({ navigation }: RootStackProps<'CreateListin
   async function handlePublish() {
     publishMut.mutate(listingId, {
       onSuccess: () => {
-        Alert.alert('🎉 Published!', 'Your listing is now live.', [
-          { text: 'View Listing', onPress: () => { navigation.replace('ListingDetail', { slug: listingSlug }) } },
-          { text: 'Go Home',     onPress: () => { navigation.navigate('Main') } },
-        ])
+        Alert.alert(
+          '⏳ Sent for Admin Verification',
+          'Your product has been submitted to the admin. Once verified and approved, it will appear live in the app.',
+          [
+            { text: 'View My Listings', onPress: () => { navigation.replace('MyListings') } },
+            { text: 'Go Home',          onPress: () => { navigation.navigate('Main') } },
+          ],
+        )
       },
       onError: (err) => Alert.alert('Error', getApiError(err).message),
     })
@@ -320,19 +322,19 @@ export function CreateListingScreen({ navigation }: RootStackProps<'CreateListin
             </View>
           )}
 
-          {/* ── Step 3: Publish ───────────────────── */}
+          {/* ── Step 3: Submit for Verification ──────── */}
           {step === 'done' && (
             <View style={[styles.form, styles.doneWrap]}>
               <View style={styles.doneIcon}>
-                <Ionicons name="checkmark-circle" size={60} color={colors.brand} />
+                <Ionicons name="shield-checkmark" size={60} color={colors.brand} />
               </View>
-              <Text style={styles.doneTitle}>Ready to Publish!</Text>
+              <Text style={styles.doneTitle}>Ready for Verification!</Text>
               <Text style={styles.doneHint}>
                 {images.filter(i => i.uploaded).length > 0
-                  ? `${images.filter(i => i.uploaded).length} photo(s) added. Tap Publish to go live.`
-                  : 'Your draft is saved. Tap Publish to make it live without photos.'}
+                  ? `${images.filter(i => i.uploaded).length} photo(s) added. Submit to admin for verification before going live.`
+                  : 'Your draft is saved. Submit to admin for verification (at least 1 photo is required).'}
               </Text>
-              <Button title={publishMut.isPending ? 'Publishing…' : '🚀 Publish Listing'} onPress={() => void handlePublish()} loading={publishMut.isPending} fullWidth />
+              <Button title={publishMut.isPending ? 'Submitting…' : 'Submit for Admin Approval'} onPress={() => void handlePublish()} loading={publishMut.isPending} fullWidth />
               <Button title="Save as Draft" onPress={() => navigation.navigate('Main')} variant="ghost" fullWidth />
             </View>
           )}

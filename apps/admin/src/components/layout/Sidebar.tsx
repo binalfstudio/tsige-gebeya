@@ -80,7 +80,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ pendingCount = 0 }) => {
 
         <div className="pt-4 border-t border-slate-800/80 my-2">
           <a
-            href="http://localhost:5173"
+            href={import.meta.env.VITE_WEB_URL ?? 'https://tsige-web.onrender.com'}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-slate-800/40 transition-colors"
