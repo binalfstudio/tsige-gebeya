@@ -526,13 +526,13 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
   filterBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
+    gap: 5,
+    height: 44,
+    paddingHorizontal: spacing.md,
     borderRadius: radius.full,
     borderWidth: 1.5,
     borderColor: colors.brand,
-    backgroundColor: colors.card,
+    backgroundColor: colors.brandLight,
     position: 'relative',
   },
   filterBtnActive: {

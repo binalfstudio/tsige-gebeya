@@ -71,6 +71,11 @@ export function ListingCard({ listing, isFavorited, onFavorite, compact }: Props
           </View>
         ) : condLabel ? (
           <View style={styles.condBadge}>
+            <Ionicons
+              name={listing.condition === 'NEW' ? 'sparkles' : 'checkmark-circle'}
+              size={9}
+              color={colors.brand}
+            />
             <Text style={styles.condText}>{condLabel}</Text>
           </View>
         ) : null}
@@ -127,13 +132,13 @@ export function ListingCard({ listing, isFavorited, onFavorite, compact }: Props
 const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
   card: {
     backgroundColor: colors.card,
-    borderRadius: radius.xl,
+    borderRadius: 18,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: colors.borderSubtle,
+    borderColor: isDark ? colors.border : colors.borderSubtle,
   },
   compact: {
-    width: 184,
+    width: 186,
   },
 
   imgWrap: {
@@ -142,11 +147,11 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
   },
   img: {
     width: '100%',
-    height: 148,
+    height: 156,
     backgroundColor: colors.gray100,
   },
   imgCompact: {
-    height: 136,
+    height: 142,
   },
   imgPlaceholder: {
     alignItems: 'center',
@@ -191,25 +196,32 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
     position: 'absolute',
     top: spacing.sm,
     left: spacing.sm,
-    backgroundColor: isDark ? 'rgba(0, 0, 0, 0.72)' : 'rgba(17, 24, 39, 0.65)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    backgroundColor: isDark ? 'rgba(9, 11, 14, 0.85)' : 'rgba(255, 255, 255, 0.94)',
+    borderWidth: 1,
+    borderColor: isDark ? colors.border : 'rgba(0,0,0,0.06)',
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: radius.full,
   },
   condText: {
-    fontSize: 9,
+    fontSize: 9.5,
     fontWeight: fontWeight.bold,
-    color: colors.white,
+    color: isDark ? colors.text : colors.gray900,
   },
 
   favBtn: {
     position: 'absolute',
     top: spacing.sm,
     right: spacing.sm,
-    width: 30,
-    height: 30,
+    width: 32,
+    height: 32,
     borderRadius: radius.full,
-    backgroundColor: isDark ? 'rgba(17, 19, 22, 0.85)' : 'rgba(255,255,255,0.95)',
+    backgroundColor: isDark ? 'rgba(17, 19, 22, 0.88)' : 'rgba(255,255,255,0.95)',
+    borderWidth: 1,
+    borderColor: isDark ? colors.border : 'rgba(0,0,0,0.05)',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 10,

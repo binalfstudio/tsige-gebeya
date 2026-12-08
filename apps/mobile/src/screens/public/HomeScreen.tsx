@@ -18,6 +18,7 @@ import { useUnreadNotificationCount } from '@/hooks/useNotifications'
 import { useFavoriteToggle } from '@/hooks/useFavorites'
 import { ListingCard } from '@/components/listing/ListingCard'
 import { BrandLogo } from '@/components/ui/BrandLogo'
+import { CategoryIconBadge } from '@/components/ui/CategoryIconBadge'
 import { colors as defaultColors, spacing, radius, fontSize, fontWeight, shadow, type ThemeColors } from '@/components/ui/theme'
 import { useTheme, useThemedStyles } from '@/theme/ThemeContext'
 import { localizedName } from '@/lib/utils'
@@ -68,24 +69,6 @@ const { width: SCREEN_W } = Dimensions.get('window')
 const GRID_PAD = spacing.md
 const COL_W = (SCREEN_W - GRID_PAD * 3) / 2
 
-// Category colors + icons
-const CAT_PALETTES = [
-  { bg: '#008C55', icon: 'phone-portrait-outline' },
-  { bg: '#3b82f6', icon: 'car-outline' },
-  { bg: '#f97316', icon: 'shirt-outline' },
-  { bg: '#8b5cf6', icon: 'home-outline' },
-  { bg: '#ec4899', icon: 'restaurant-outline' },
-  { bg: '#06b6d4', icon: 'construct-outline' },
-  { bg: '#f59e0b', icon: 'paw-outline' },
-  { bg: '#10b981', icon: 'leaf-outline' },
-  { bg: '#ef4444', icon: 'bicycle-outline' },
-  { bg: '#6366f1', icon: 'grid-outline' },
-]
-
-function getCatStyle(index: number) {
-  return CAT_PALETTES[index % CAT_PALETTES.length]!
-}
-
 export function HomeScreen() {
   const { t } = useTranslation()
   const nav   = useNavigation<HomeNav>()
@@ -135,7 +118,7 @@ export function HomeScreen() {
         <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} backgroundColor={colors.card} />
 
         <View style={styles.headerRow}>
-          <BrandLogo height={44} variant="plain" />
+          <BrandLogo height={38} variant="plain" />
 
           <View style={styles.headerActions}>
             <TouchableOpacity
@@ -146,20 +129,21 @@ export function HomeScreen() {
               accessibilityLabel={isDark ? 'Switch to light theme' : 'Switch to black theme'}
             >
               <Ionicons
-                name={isDark ? 'sunny-outline' : 'moon-outline'}
-                size={18}
+                name={isDark ? 'sunny' : 'moon'}
+                size={17}
                 color={isDark ? colors.gold : colors.gray700}
               />
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={styles.aiHeaderBtn}
+              style={styles.aiHeaderPill}
               onPress={() => nav.navigate('AIBuyerAssistant')}
               activeOpacity={0.8}
               accessibilityRole="button"
               accessibilityLabel="AI Shopping Assistant"
             >
-              <Ionicons name="sparkles" size={18} color={colors.brand} />
+              <Ionicons name="sparkles" size={15} color={colors.brand} />
+              <Text style={styles.aiHeaderText}>AI</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -169,7 +153,7 @@ export function HomeScreen() {
               accessibilityRole="button"
               accessibilityLabel="Notifications"
             >
-              <Ionicons name="notifications-outline" size={20} color={colors.gray900} />
+              <Ionicons name="notifications-outline" size={19} color={colors.gray900} />
               {unreadCount > 0 && (
                 <View style={styles.notifBadge}>
                   <Text style={styles.notifBadgeText}>
@@ -183,7 +167,7 @@ export function HomeScreen() {
 
         {/* Unified search field */}
         <View style={styles.searchBar}>
-          <Ionicons name="search-outline" size={18} color={colors.gray400} />
+          <Ionicons name="search" size={18} color={colors.brand} />
           <TextInput
             style={styles.searchInput}
             placeholder={t('home.searchPlaceholder')}
@@ -212,6 +196,24 @@ export function HomeScreen() {
             </TouchableOpacity>
           )}
         </View>
+
+        {/* AI Shopping Assistant Quick Banner */}
+        <TouchableOpacity
+          style={styles.aiBanner}
+          onPress={() => nav.navigate('AIBuyerAssistant')}
+          activeOpacity={0.85}
+        >
+          <View style={styles.aiBannerIcon}>
+            <Ionicons name="sparkles" size={18} color={colors.white} />
+          </View>
+          <View style={styles.aiBannerTextWrap}>
+            <Text style={styles.aiBannerTitle}>Ask Tsige AI Assistant</Text>
+            <Text style={styles.aiBannerSub} numberOfLines={1}>Find phones, cars & homes in seconds</Text>
+          </View>
+          <View style={styles.aiBannerArrow}>
+            <Ionicons name="arrow-forward" size={14} color={colors.brand} />
+          </View>
+        </TouchableOpacity>
       </View>
 
       {/* ── Categories (Horizontal Scroll — All Categories) ───── */}
@@ -219,7 +221,9 @@ export function HomeScreen() {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <View style={styles.sectionTitleRow}>
-              <View style={styles.sectionAccent} />
+              <View style={styles.catHeaderIcon}>
+                <Ionicons name="grid" size={12} color={colors.brand} />
+              </View>
               <Text style={styles.sectionTitle}>Browse Categories</Text>
             </View>
             <TouchableOpacity
@@ -236,29 +240,19 @@ export function HomeScreen() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.catScroll}
           >
-            {rootCats.map((cat, i) => {
-              const pal = getCatStyle(i)
-              return (
-                <TouchableOpacity
-                  key={cat.id}
-                  style={styles.catChip}
-                  onPress={() => nav.navigate('SearchTab', { categoryId: cat.id })}
-                  activeOpacity={0.78}
-                >
-                  <View
-                    style={[
-                      styles.catIconBox,
-                      { backgroundColor: `${pal.bg}14`, borderColor: `${pal.bg}28` },
-                    ]}
-                  >
-                    <Ionicons name={pal.icon as any} size={23} color={pal.bg} />
-                  </View>
-                  <Text style={styles.catName} numberOfLines={2}>
-                    {localizedName(cat)}
-                  </Text>
-                </TouchableOpacity>
-              )
-            })}
+            {rootCats.map((cat, i) => (
+              <TouchableOpacity
+                key={cat.id}
+                style={styles.catChip}
+                onPress={() => nav.navigate('SearchTab', { categoryId: cat.id })}
+                activeOpacity={0.78}
+              >
+                <CategoryIconBadge slug={cat.slug} index={i} size={58} />
+                <Text style={styles.catName} numberOfLines={2}>
+                  {localizedName(cat)}
+                </Text>
+              </TouchableOpacity>
+            ))}
           </ScrollView>
         </View>
       )}
@@ -351,7 +345,7 @@ export function HomeScreen() {
           </View>
           <Text style={styles.stateTitle}>Could not load listings</Text>
           <Text style={styles.stateHint}>
-            Make sure PostgreSQL is running and backend is started (`pnpm dev:api`).
+            Unable to connect right now. Check your internet connection and tap Retry.
           </Text>
           <TouchableOpacity style={styles.retryBtn} onPress={() => void handleRefresh()}>
             <Ionicons name="refresh-outline" size={16} color={colors.white} />
@@ -434,19 +428,29 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  aiHeaderBtn: {
-    width: 38,
-    height: 38,
+  aiHeaderPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    height: 36,
+    paddingHorizontal: 10,
     borderRadius: radius.full,
     backgroundColor: colors.brandLight,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: colors.brandMid,
+  },
+  aiHeaderText: {
+    fontSize: 11,
+    fontWeight: fontWeight.extrabold,
+    color: colors.brand,
   },
   notifBtn: {
     width: 38,
     height: 38,
     borderRadius: radius.full,
-    backgroundColor: colors.gray100,
+    backgroundColor: isDark ? colors.cardElevated : colors.gray100,
+    borderWidth: isDark ? 1 : 0,
+    borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
@@ -477,10 +481,10 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
     backgroundColor: colors.inputSearchBg,
     borderRadius: radius.xl,
     paddingHorizontal: spacing.md,
-    height: 44,
+    height: 46,
     gap: spacing.sm,
-    borderWidth: isDark ? 1 : 0,
-    borderColor: colors.border,
+    borderWidth: 1,
+    borderColor: isDark ? colors.border : colors.borderSubtle,
   },
   searchInput: {
     flex: 1,
@@ -489,13 +493,57 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
     padding: 0,
   },
   filterIconBtn: {
-    padding: 4,
+    padding: 5,
+    borderRadius: radius.full,
+    backgroundColor: isDark ? colors.card : colors.white,
   },
   searchGoBtn: {
+    width: 30,
+    height: 30,
+    borderRadius: radius.full,
+    backgroundColor: colors.brand,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  aiBanner: {
+    marginTop: spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 10,
+    borderRadius: radius.lg,
+    backgroundColor: isDark ? '#0B241A' : '#ECFDF5',
+    borderWidth: 1,
+    borderColor: isDark ? '#1A4D38' : '#A7F3D0',
+  },
+  aiBannerIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: radius.md,
+    backgroundColor: colors.brand,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  aiBannerTextWrap: {
+    flex: 1,
+  },
+  aiBannerTitle: {
+    fontSize: 12.5,
+    fontWeight: fontWeight.bold,
+    color: colors.gray900,
+  },
+  aiBannerSub: {
+    fontSize: 11,
+    color: colors.gray500,
+    marginTop: 1,
+  },
+  aiBannerArrow: {
     width: 28,
     height: 28,
     borderRadius: radius.full,
-    backgroundColor: colors.brand,
+    backgroundColor: isDark ? colors.card : colors.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -509,6 +557,14 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
     marginBottom: spacing.md,
   },
   sectionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  catHeaderIcon: {
+    width: 24,
+    height: 24,
+    borderRadius: radius.sm,
+    backgroundColor: colors.brandLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   sectionAccent: {
     width: 4,
     height: 16,
@@ -518,7 +574,7 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
   featuredIconBadge: {
     width: 24,
     height: 24,
-    borderRadius: radius.full,
+    borderRadius: radius.sm,
     backgroundColor: colors.accentLight,
     alignItems: 'center',
     justifyContent: 'center',
@@ -550,17 +606,9 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
     gap: spacing.md,
   },
   catChip: {
-    width: 74,
+    width: 76,
     alignItems: 'center',
-  },
-  catIconBox: {
-    width: 56,
-    height: 56,
-    borderRadius: 18,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 6,
+    gap: 6,
   },
   catName: {
     fontSize: 11.5,

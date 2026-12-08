@@ -175,20 +175,34 @@ export function ProfileScreen() {
         {/* ── Seller stats card ─────────────────────── */}
         {isSeller && seller && (
           <View style={[styles.statsCard, shadow.md]}>
-            <Text style={styles.storeName}>🏪 {seller.businessName}</Text>
+            <View style={styles.storeHeader}>
+              <View style={styles.storeIconWrap}>
+                <Ionicons name="storefront" size={16} color={colors.brand} />
+              </View>
+              <Text style={styles.storeName} numberOfLines={1}>{seller.businessName}</Text>
+            </View>
             <View style={styles.statsRow}>
               <View style={styles.statItem}>
-                <Text style={styles.statNum}>{seller.totalListings}</Text>
+                <View style={styles.statValueRow}>
+                  <Ionicons name="layers-outline" size={15} color={colors.brand} />
+                  <Text style={styles.statNum}>{seller.totalListings}</Text>
+                </View>
                 <Text style={styles.statLabel}>{t('profile.listings')}</Text>
               </View>
               <View style={styles.statDivider} />
               <View style={styles.statItem}>
-                <Text style={styles.statNum}>{seller.totalSales}</Text>
+                <View style={styles.statValueRow}>
+                  <Ionicons name="bag-check-outline" size={15} color={colors.brand} />
+                  <Text style={styles.statNum}>{seller.totalSales}</Text>
+                </View>
                 <Text style={styles.statLabel}>{t('profile.sales')}</Text>
               </View>
               <View style={styles.statDivider} />
               <View style={styles.statItem}>
-                <Text style={styles.statNum}>⭐ {Number(seller.rating).toFixed(1)}</Text>
+                <View style={styles.statValueRow}>
+                  <Ionicons name="star" size={15} color={colors.gold} />
+                  <Text style={styles.statNum}>{Number(seller.rating).toFixed(1)}</Text>
+                </View>
                 <Text style={styles.statLabel}>{t('profile.rating')}</Text>
               </View>
             </View>
@@ -430,18 +444,21 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
   rolePillText:  { fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: colors.white, letterSpacing: 0.5 },
 
   // Stats
-  statsCard:   { backgroundColor: colors.card, marginHorizontal: spacing.lg, marginTop: -spacing.xl, borderRadius: radius.xl, padding: spacing.lg, borderWidth: isDark ? 1 : 0, borderColor: colors.borderSubtle },
-  storeName:   { fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.gray900, textAlign: 'center', marginBottom: spacing.md },
-  statsRow:    { flexDirection: 'row', alignItems: 'center' },
-  statItem:    { flex: 1, alignItems: 'center' },
-  statNum:     { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.brand },
-  statLabel:   { fontSize: fontSize.xs, color: colors.gray500, marginTop: 2 },
-  statDivider: { width: 1, height: 32, backgroundColor: colors.gray200 },
+  statsCard:    { backgroundColor: colors.card, marginHorizontal: spacing.lg, marginTop: -spacing.xl, borderRadius: radius.xl, padding: spacing.lg, borderWidth: 1, borderColor: colors.borderSubtle },
+  storeHeader:  { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, marginBottom: spacing.md },
+  storeIconWrap:{ width: 28, height: 28, borderRadius: radius.md, backgroundColor: colors.brandLight, alignItems: 'center', justifyContent: 'center' },
+  storeName:    { fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.gray900, flexShrink: 1 },
+  statsRow:     { flexDirection: 'row', alignItems: 'center' },
+  statItem:     { flex: 1, alignItems: 'center' },
+  statValueRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  statNum:      { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.gray900 },
+  statLabel:    { fontSize: fontSize.xs, color: colors.gray500, marginTop: 2 },
+  statDivider:  { width: 1, height: 32, backgroundColor: colors.gray200 },
 
   // Menu
-  menuCard:      { backgroundColor: colors.card, marginHorizontal: spacing.lg, marginTop: spacing.md, borderRadius: radius.xl, overflow: 'hidden', borderWidth: isDark ? 1 : 0, borderColor: colors.borderSubtle },
+  menuCard:      { backgroundColor: colors.card, marginHorizontal: spacing.lg, marginTop: spacing.md, borderRadius: radius.xl, overflow: 'hidden', borderWidth: 1, borderColor: colors.borderSubtle },
   menuItem:      { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.md + 2, minHeight: 58 },
-  menuIconBox:   { width: 38, height: 38, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', marginRight: spacing.md },
+  menuIconBox:   { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginRight: spacing.md },
   menuTextBox:   { flex: 1 },
   menuLabel:     { fontSize: fontSize.base, color: colors.gray900, fontWeight: fontWeight.medium },
   menuLabelHighlight: { color: colors.brand, fontWeight: fontWeight.semibold },

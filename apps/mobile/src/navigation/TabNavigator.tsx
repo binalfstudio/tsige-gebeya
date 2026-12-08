@@ -45,15 +45,21 @@ export function TabNavigator() {
 
           if (route.name === 'PostAdTab') {
             return (
-              <View style={styles.postAdIcon}>
-                <Ionicons name="add" size={26} color={colors.white} />
+              <View style={styles.postAdRing}>
+                <View style={styles.postAdIcon}>
+                  <Ionicons name="add" size={27} color={colors.white} />
+                </View>
               </View>
             )
           }
 
           const icon = icons[route.name] ?? { active: 'ellipse', inactive: 'ellipse-outline' }
           const name = (focused ? icon.active : icon.inactive) as keyof typeof Ionicons.glyphMap
-          return <Ionicons name={name} size={size} color={color} />
+          return (
+            <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>
+              <Ionicons name={name} size={size - 1} color={color} />
+            </View>
+          )
         },
       })}
     >
@@ -93,15 +99,39 @@ const makeStyles = (colors: ReturnType<typeof useTheme>['colors']) => StyleSheet
   tabBar: {
     borderTopColor: colors.borderSubtle,
     borderTopWidth: 1,
-    paddingBottom: 6,
+    paddingBottom: 8,
     paddingTop: 6,
-    height: 64,
+    height: 68,
     backgroundColor: colors.tabBarBg,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 10,
   },
   tabLabel: {
-    fontSize: 11,
-    fontWeight: fontWeight.medium,
+    fontSize: 10.5,
+    fontWeight: fontWeight.semibold,
     marginTop: 2,
+  },
+  iconWrap: {
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: radius.full,
+  },
+  iconWrapActive: {
+    backgroundColor: colors.brandLight,
+  },
+  postAdRing: {
+    width: 58,
+    height: 58,
+    borderRadius: radius.full,
+    backgroundColor: colors.brandLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 18,
+    borderWidth: 1.5,
+    borderColor: colors.brandMid,
   },
   postAdIcon: {
     width: 48,
@@ -110,11 +140,10 @@ const makeStyles = (colors: ReturnType<typeof useTheme>['colors']) => StyleSheet
     backgroundColor: colors.brand,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 16,
     shadowColor: colors.brand,
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
+    shadowOpacity: 0.42,
     shadowRadius: 8,
-    elevation: 6,
+    elevation: 7,
   },
 })

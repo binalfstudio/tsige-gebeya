@@ -24,16 +24,30 @@ export function FavoritesScreen() {
   const { data, isLoading, refetch, isRefetching } = useFavorites()
   const { remove } = useToggleFavorite()
 
+  const renderHeader = (count?: number) => (
+    <View style={styles.headerBar}>
+      <View style={styles.headerLeft}>
+        <View style={styles.headerIconBadge}>
+          <Ionicons name="heart" size={18} color={colors.rose} />
+        </View>
+        <Text style={styles.headerTitle}>Saved</Text>
+      </View>
+      {count !== undefined && (
+        <View style={styles.countPill}>
+          <Text style={styles.countText}>{count}</Text>
+        </View>
+      )}
+    </View>
+  )
+
   // ── Guest ─────────────────────────────────────────────────────
   if (!me) {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
-        <View style={styles.headerBar}>
-          <Text style={styles.headerTitle}>❤️  Saved</Text>
-        </View>
+        {renderHeader()}
         <View style={styles.stateBox}>
           <View style={styles.stateIconWrap}>
-            <Ionicons name="heart-outline" size={36} color={colors.gray400} />
+            <Ionicons name="heart-outline" size={36} color={colors.rose} />
           </View>
           <Text style={styles.stateTitle}>Save your favourites</Text>
           <Text style={styles.stateHint}>Log in to save listings and access them anytime.</Text>
@@ -50,9 +64,7 @@ export function FavoritesScreen() {
   if (isLoading) {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
-        <View style={styles.headerBar}>
-          <Text style={styles.headerTitle}>❤️  Saved</Text>
-        </View>
+        {renderHeader()}
         <ActivityIndicator size="large" color={colors.brand} style={styles.loader} />
       </SafeAreaView>
     )
@@ -65,15 +77,13 @@ export function FavoritesScreen() {
   if (!data || favoritesList.length === 0) {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
-        <View style={styles.headerBar}>
-          <Text style={styles.headerTitle}>❤️  Saved</Text>
-        </View>
+        {renderHeader()}
         <View style={styles.stateBox}>
           <View style={styles.stateIconWrap}>
-            <Ionicons name="heart-dislike-outline" size={36} color={colors.gray400} />
+            <Ionicons name="heart-outline" size={36} color={colors.gray400} />
           </View>
           <Text style={styles.stateTitle}>No saved listings yet</Text>
-          <Text style={styles.stateHint}>Tap the ♡ icon on any listing to save it here.</Text>
+          <Text style={styles.stateHint}>Tap the heart icon on any listing to save it here.</Text>
           <Button title="Browse Listings" onPress={() => nav.navigate('Main' as never)} variant="secondary" size="lg" style={styles.stateBtn} />
         </View>
       </SafeAreaView>
@@ -83,12 +93,7 @@ export function FavoritesScreen() {
   // ── Grid ──────────────────────────────────────────────────────
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <View style={styles.headerBar}>
-        <Text style={styles.headerTitle}>❤️  Saved</Text>
-        <View style={styles.countPill}>
-          <Text style={styles.countText}>{totalCount}</Text>
-        </View>
-      </View>
+      {renderHeader(totalCount)}
       <FlatList
         data={favoritesList}
         keyExtractor={(f) => f.id}
@@ -113,13 +118,15 @@ export function FavoritesScreen() {
 
 const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   safe:        { flex: 1, backgroundColor: colors.surface },
-  headerBar:   { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.gray100 },
-  headerTitle: { fontSize: fontSize.xl, fontWeight: fontWeight.bold, color: colors.gray900 },
-  countPill:   { backgroundColor: colors.brandLight, paddingHorizontal: spacing.sm, paddingVertical: 3, borderRadius: radius.full },
+  headerBar:   { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingVertical: spacing.md, backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.borderSubtle },
+  headerLeft:  { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  headerIconBadge: { width: 34, height: 34, borderRadius: radius.md, backgroundColor: colors.roseLight, alignItems: 'center', justifyContent: 'center' },
+  headerTitle: { fontSize: fontSize.xl, fontWeight: fontWeight.extrabold, color: colors.gray900 },
+  countPill:   { backgroundColor: colors.brandLight, paddingHorizontal: spacing.md, paddingVertical: 4, borderRadius: radius.full, borderWidth: 1, borderColor: colors.brandMid },
   countText:   { fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: colors.brand },
   loader:      { marginTop: 60 },
   stateBox:    { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing['3xl'], gap: spacing.md },
-  stateIconWrap: { width: 72, height: 72, borderRadius: radius.full, backgroundColor: colors.gray100, alignItems: 'center', justifyContent: 'center' },
+  stateIconWrap: { width: 76, height: 76, borderRadius: 26, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.borderSubtle, alignItems: 'center', justifyContent: 'center' },
   stateTitle:  { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.gray900 },
   stateHint:   { fontSize: fontSize.sm, color: colors.gray500, textAlign: 'center', lineHeight: 20 },
   stateBtn:    { width: '100%', marginTop: spacing.sm },
