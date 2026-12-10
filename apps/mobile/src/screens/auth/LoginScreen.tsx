@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { useLogin } from '@/hooks/useAuth'
 import { Button } from '@/components/ui/Button'
 import { BrandLogo } from '@/components/ui/BrandLogo'
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton'
 import { spacing, radius, fontSize, fontWeight, shadow, type ThemeColors } from '@/components/ui/theme'
 import { useTheme, useThemedStyles } from '@/theme/ThemeContext'
 import { getApiError } from '@/lib/api'
@@ -134,6 +135,11 @@ export function LoginScreen({ navigation }: AuthStackProps<'Login'>) {
             <View style={styles.dividerLine} />
             <Text style={styles.dividerText}>or</Text>
             <View style={styles.dividerLine} />
+          </View>
+
+          {/* Optional Google Sign-In */}
+          <View style={{ marginBottom: spacing.lg }}>
+            <GoogleSignInButton />
           </View>
 
           {/* Sign up */}

@@ -11,9 +11,9 @@ interface IconSpec {
 }
 
 const SLUG_ICON_MAP: Record<string, IconSpec> = {
-  electronics:            { pack: 'ion', name: 'phone-portrait',          color: '#008C55', darkColor: '#10B981' },
-  'phones-tablets':       { pack: 'ion', name: 'phone-portrait',          color: '#008C55', darkColor: '#10B981' },
-  'computers-laptops':    { pack: 'ion', name: 'laptop',                  color: '#059669', darkColor: '#34D399' },
+  electronics:            { pack: 'ion', name: 'phone-portrait',          color: '#2563EB', darkColor: '#60A5FA' },
+  'phones-tablets':       { pack: 'ion', name: 'phone-portrait',          color: '#1D4ED8', darkColor: '#60A5FA' },
+  'computers-laptops':    { pack: 'ion', name: 'laptop',                  color: '#0284C7', darkColor: '#38BDF8' },
   vehicles:               { pack: 'ion', name: 'car-sport',               color: '#2563EB', darkColor: '#60A5FA' },
   property:               { pack: 'ion', name: 'home',                    color: '#7C3AED', darkColor: '#A78BFA' },
   fashion:                { pack: 'ion', name: 'shirt',                   color: '#DB2777', darkColor: '#F472B6' },
@@ -31,7 +31,7 @@ const SLUG_ICON_MAP: Record<string, IconSpec> = {
 }
 
 const FALLBACK_LIST: IconSpec[] = [
-  { pack: 'ion', name: 'grid',           color: '#008C55', darkColor: '#10B981' },
+  { pack: 'ion', name: 'grid',           color: '#2563EB', darkColor: '#60A5FA' },
   { pack: 'ion', name: 'pricetag',       color: '#2563EB', darkColor: '#60A5FA' },
   { pack: 'ion', name: 'bag-handle',     color: '#EA580C', darkColor: '#FB923C' },
   { pack: 'ion', name: 'compass',        color: '#7C3AED', darkColor: '#A78BFA' },

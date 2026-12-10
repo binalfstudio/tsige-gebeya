@@ -11,7 +11,7 @@ import { getApiError } from '@/lib/api'
 import type { RootStackProps } from '@/navigation/types'
 
 const BENEFITS = [
-  { icon: 'people-outline',           color: '#008C55', text: 'Reach millions of buyers across Ethiopia' },
+  { icon: 'people-outline',           color: '#2563EB', text: 'Reach millions of buyers across Ethiopia' },
   { icon: 'shield-checkmark-outline', color: '#3b82f6', text: 'Verified seller badge & buyer trust system' },
   { icon: 'sparkles-outline',         color: '#8b5cf6', text: 'AI-powered listing creation assistant' },
   { icon: 'analytics-outline',        color: '#f97316', text: 'Sales analytics & insights dashboard' },
@@ -171,7 +171,7 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
   body:          { backgroundColor: colors.card, borderTopLeftRadius: radius['2xl'], borderTopRightRadius: radius['2xl'], marginTop: -spacing['2xl'], flex: 1, padding: spacing['2xl'], borderTopWidth: isDark ? 1 : 0, borderColor: colors.borderSubtle },
   sectionLabel:  { fontSize: fontSize.xl, fontWeight: fontWeight.bold, color: colors.gray900, marginBottom: spacing.lg },
 
-  benefitsCard:  { backgroundColor: colors.green50, borderRadius: radius.xl, padding: spacing.lg, gap: spacing.md, marginBottom: spacing.lg, borderWidth: 1, borderColor: colors.brandMid },
+  benefitsCard:  { backgroundColor: colors.brandLight, borderRadius: radius.xl, padding: spacing.lg, gap: spacing.md, marginBottom: spacing.lg, borderWidth: 1, borderColor: colors.brandMid },
   benefitRow:    { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   benefitIcon:   { width: 38, height: 38, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   benefitText:   { flex: 1, fontSize: fontSize.base, color: colors.gray700, lineHeight: 20 },

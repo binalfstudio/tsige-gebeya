@@ -110,6 +110,11 @@ const envSchema = z.object({
   WEB_URL: z.string().url().default('http://localhost:5173'),
   ADMIN_URL: z.string().url().default('http://localhost:5174'),
 
+  // ── Google OAuth (optional until configured) ─────────────────
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+  API_URL: z.string().url().optional(),
+
   // ── Logging ───────────────────────────────────────────────────
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('debug'),
   LOG_FORMAT: z.enum(['pretty', 'json']).default('pretty'),

@@ -562,3 +562,22 @@ async function createSession(userId: string, rawRefreshToken: string): Promise<v
     },
   })
 }
+
+/**
+ * Issue fresh access/refresh tokens and create a session for an existing active user.
+ * Shared helper used by OAuth flows without duplicating token or user mapping logic.
+ */
+export async function issueSessionForUser(userId: string): Promise<AuthResult> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    include: { roles: true },
+  })
+  if (!user) throw new UnauthorizedError()
+  assertAccountActive(user.status)
+
+  const roles = user.roles.map((r) => r.role)
+  const tokens = buildTokens(user.id, roles)
+  await createSession(user.id, tokens.refreshToken)
+
+  return { tokens, user: toSafeUser(user) }
+}

@@ -1,12 +1,12 @@
 // Design tokens — single source of truth for colors, spacing, typography
 
 export const lightColors = {
-  // Brand — Tsige Gebeya official palette
-  brand:        '#008C55',  // Official emerald green
-  brandDark:    '#006B42',  // Deeper green for active/pressed states
-  brandDeep:    '#004D30',  // Darkest green
-  brandLight:   '#E6F5EE',  // Soft green background
-  brandMid:     '#A8D5BB',  // Mid green for borders/separators
+  // Brand — Tsige Gebeya Blue & White palette
+  brand:        '#2563EB',  // Royal blue
+  brandDark:    '#1D4ED8',  // Deeper blue for active/pressed states
+  brandDeep:    '#1E3A8A',  // Deep navy blue
+  brandLight:   '#EFF6FF',  // Soft ice-blue tint
+  brandMid:     '#BFDBFE',  // Mid sky-blue for borders/separators
 
   // Gold accent (use sparingly — highlights, premium badges)
   gold:         '#FFC928',
@@ -29,25 +29,25 @@ export const lightColors = {
   black:        '#000000',
 
   // Adaptive semantic surfaces & text
-  bg:           '#f1f5f1',
-  card:         '#ffffff',
-  cardElevated: '#f9fafb',
-  cardMuted:    '#f3f4f6',
-  heroBg:       '#008C55',
-  heroOverlay:  'rgba(255,255,255,0.12)',
+  bg:           '#F4F7FC',
+  card:         '#FFFFFF',
+  cardElevated: '#F8FAFC',
+  cardMuted:    '#F1F5F9',
+  heroBg:       '#1D4ED8',
+  heroOverlay:  'rgba(255,255,255,0.14)',
   heroBorder:   'transparent',
-  tabBarBg:     '#ffffff',
-  border:       '#e5e7eb',
-  borderSubtle: '#EAEEEC',
-  inputBg:      '#ffffff',
-  inputSearchBg:'#f3f4f6',
+  tabBarBg:     '#FFFFFF',
+  border:       '#E2E8F0',
+  borderSubtle: '#E8EEF7',
+  inputBg:      '#FFFFFF',
+  inputSearchBg:'#F1F5F9',
   text:         '#111827',
   textSecondary:'#374151',
   textMuted:    '#6b7280',
   textFaint:    '#9ca3af',
 
   // Adaptive Neutrals
-  surface:  '#f1f5f1',
+  surface:  '#F4F7FC',
   gray50:   '#f9fafb',
   gray100:  '#f3f4f6',
   gray200:  '#e5e7eb',
@@ -72,12 +72,12 @@ export const lightColors = {
 export type ThemeColors = typeof lightColors
 
 export const blackColors: ThemeColors = {
-  // Brand — brighter emerald for crisp contrast on OLED black
-  brand:        '#00A86B',
-  brandDark:    '#008C55',
-  brandDeep:    '#052E1E',
-  brandLight:   '#0B281D',
-  brandMid:     '#1F5C43',
+  // Brand — vibrant blue for crisp contrast on midnight navy surfaces
+  brand:        '#3B82F6',
+  brandDark:    '#2563EB',
+  brandDeep:    '#172554',
+  brandLight:   '#102142',
+  brandMid:     '#1E3A8A',
 
   // Gold accent
   gold:         '#FFD24A',
@@ -99,30 +99,30 @@ export const blackColors: ThemeColors = {
   white:        '#ffffff',
   black:        '#000000',
 
-  // Adaptive semantic surfaces & text (True OLED Black)
-  bg:           '#000000',
-  card:         '#111316',
-  cardElevated: '#181B20',
-  cardMuted:    '#14171B',
-  heroBg:       '#080A09',
-  heroOverlay:  'rgba(0,168,107,0.12)',
-  heroBorder:   '#1C2126',
-  tabBarBg:     '#090A0C',
-  border:       '#262A32',
-  borderSubtle: '#1E2229',
-  inputBg:      '#14171C',
-  inputSearchBg:'#1A1D22',
+  // Adaptive semantic surfaces & text (Midnight Navy — subtle blue depth, never flat black)
+  bg:           '#070D19',
+  card:         '#0F182B',
+  cardElevated: '#16223B',
+  cardMuted:    '#121C32',
+  heroBg:       '#0B162C',
+  heroOverlay:  'rgba(59,130,246,0.14)',
+  heroBorder:   '#1E2D4A',
+  tabBarBg:     '#091120',
+  border:       '#22314F',
+  borderSubtle: '#1A2742',
+  inputBg:      '#121D34',
+  inputSearchBg:'#17243F',
   text:         '#F8FAFC',
   textSecondary:'#D1D5DB',
   textMuted:    '#949DA9',
   textFaint:    '#6E7785',
 
-  // Adaptive Neutrals
-  surface:  '#000000',
-  gray50:   '#090B0E',
-  gray100:  '#181B20',
-  gray200:  '#262A32',
-  gray300:  '#3B414D',
+  // Adaptive Neutrals (Midnight Navy undertones)
+  surface:  '#070D19',
+  gray50:   '#0B1324',
+  gray100:  '#142038',
+  gray200:  '#22314F',
+  gray300:  '#33466B',
   gray400:  '#6E7785',
   gray500:  '#949DA9',
   gray700:  '#D1D5DB',

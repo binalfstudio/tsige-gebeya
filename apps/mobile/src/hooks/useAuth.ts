@@ -115,3 +115,22 @@ export function useChangePassword() {
     },
   })
 }
+
+export function useGoogleLogin() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (code: string) => {
+      const { data } = await api.post<{
+        data: { tokens: { accessToken: string; refreshToken: string }; user: User }
+      }>('/auth/google/exchange', { code })
+      return data.data
+    },
+    onSuccess: async ({ tokens, user }) => {
+      await tokenStorage.setTokens(tokens.accessToken, tokens.refreshToken)
+      qc.setQueryData(authKeys.me, user)
+      if (isAppLanguage(user.preferredLanguage)) {
+        await setPersistedLanguage(user.preferredLanguage)
+      }
+    },
+  })
+}

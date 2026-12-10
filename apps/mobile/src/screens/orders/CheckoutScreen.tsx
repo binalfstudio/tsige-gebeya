@@ -108,7 +108,7 @@ export function CheckoutScreen({ navigation, route }: RootStackProps<'Checkout'>
                   {formatPrice(listing.price, listing.currency)}
                 </Text>
                 <View style={styles.inStockBadge}>
-                  <Ionicons name="checkmark-circle" size={12} color="#008C55" />
+                  <Ionicons name="checkmark-circle" size={12} color={colors.brand} />
                   <Text style={styles.inStockText}>Available for order</Text>
                 </View>
               </View>
@@ -217,7 +217,7 @@ export function CheckoutScreen({ navigation, route }: RootStackProps<'Checkout'>
             </View>
             <View style={styles.priceRow}>
               <Text style={styles.priceLabel}>Estimated Delivery</Text>
-              <Text style={[styles.priceVal, { color: '#008C55' }]}>Free / Included</Text>
+              <Text style={[styles.priceVal, { color: colors.brand }]}>Free / Included</Text>
             </View>
             <View style={styles.divider} />
             <View style={styles.priceRowTotal}>
@@ -334,7 +334,7 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
   },
   inStockText: {
     fontSize: fontSize.xs,
-    color: '#008C55',
+    color: colors.brand,
     fontWeight: fontWeight.medium,
   },
   cardHeaderRow: {
@@ -472,7 +472,7 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
   guaranteeText: {
     flex: 1,
     fontSize: fontSize.xs,
-    color: isDark ? colors.brand : '#006B42',
+    color: isDark ? colors.brand : colors.brandDark,
     lineHeight: 16,
   },
   bottomBar: {

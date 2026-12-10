@@ -10,6 +10,7 @@ import { useRegister, useLogin } from '@/hooks/useAuth'
 import { Button } from '@/components/ui/Button'
 import { Input }  from '@/components/ui/Input'
 import { BrandLogo } from '@/components/ui/BrandLogo'
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton'
 import { spacing, radius, fontSize, fontWeight, type ThemeColors } from '@/components/ui/theme'
 import { useTheme, useThemedStyles } from '@/theme/ThemeContext'
 import { getApiError } from '@/lib/api'
@@ -196,6 +197,16 @@ export function RegisterScreen({ navigation }: AuthStackProps<'Register'>) {
             style={styles.submitBtn}
           />
 
+          <View style={styles.dividerRow}>
+            <View style={styles.dividerLine} />
+            <Text style={styles.dividerText}>or</Text>
+            <View style={styles.dividerLine} />
+          </View>
+
+          <View style={styles.socialWrap}>
+            <GoogleSignInButton label="Sign up with Google" />
+          </View>
+
           {/* Footer */}
           <TouchableOpacity style={styles.footerRow} onPress={() => navigation.navigate('Login')}>
             <Text style={styles.footerText}>{t('auth.haveAccount')} </Text>
@@ -243,11 +254,15 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
   half:      { flex: 1 },
   fieldGap:  { marginBottom: spacing.md },
 
-  sellerBox:       { backgroundColor: colors.green50, borderRadius: radius.xl, padding: spacing.md, borderWidth: 1, borderColor: colors.brandMid },
+  sellerBox:       { backgroundColor: colors.brandLight, borderRadius: radius.xl, padding: spacing.md, borderWidth: 1, borderColor: colors.brandMid },
   sellerBoxHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginBottom: spacing.md },
   sellerBoxTitle:  { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.brand },
 
-  submitBtn:  { marginTop: spacing.sm, marginBottom: spacing.lg },
+  submitBtn:  { marginTop: spacing.sm, marginBottom: spacing.md },
+  dividerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.md },
+  dividerLine:{ flex: 1, height: 1, backgroundColor: colors.gray200 },
+  dividerText:{ fontSize: fontSize.xs, color: colors.gray400, fontWeight: fontWeight.medium },
+  socialWrap: { marginBottom: spacing.lg },
 
   footerRow:  { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', paddingBottom: spacing.lg },
   footerText: { fontSize: fontSize.base, color: colors.gray500 },

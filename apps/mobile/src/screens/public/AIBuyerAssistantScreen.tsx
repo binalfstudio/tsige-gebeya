@@ -149,7 +149,7 @@ export function AIBuyerAssistantScreen() {
             <View
               style={[
                 styles.matchBadge,
-                { backgroundColor: score >= 80 ? '#E6F5EE' : '#FEF3C7' },
+                { backgroundColor: score >= 80 ? '#EFF6FF' : '#FEF3C7' },
               ]}
             >
               <Text

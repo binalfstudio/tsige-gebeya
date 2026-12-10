@@ -448,7 +448,7 @@ export function OrderDetailScreen({ navigation, route }: RootStackProps<'OrderDe
           {/* When payment is already verified */}
           {isPaymentPaid && (
             <View style={styles.verifiedPaymentBox}>
-              <Ionicons name="checkmark-circle" size={24} color="#008C55" />
+              <Ionicons name="checkmark-circle" size={24} color={colors.brand} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.verifiedPaymentTitle}>Payment Verified & Confirmed</Text>
                 <Text style={styles.verifiedPaymentSub}>
@@ -945,7 +945,7 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
   },
   stepNodeCurrent: {
     borderWidth: 2,
-    borderColor: '#008C55',
+    borderColor: colors.brand,
   },
   stepNumber: {
     fontSize: 10,
@@ -1069,7 +1069,7 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: radius.full,
-    backgroundColor: '#E6F5EE',
+    backgroundColor: colors.brandLight,
     alignItems: 'center',
     justifyContent: 'center',
   },

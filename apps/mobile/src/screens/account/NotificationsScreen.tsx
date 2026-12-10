@@ -275,7 +275,7 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
     gap: spacing.md, padding: spacing.md,
     backgroundColor: colors.card,
   },
-  itemUnread:    { backgroundColor: colors.green50 },
+  itemUnread:    { backgroundColor: colors.brandLight },
   unreadBar:     { position: 'absolute', left: 0, top: 0, bottom: 0, width: 3, backgroundColor: colors.brand, borderRadius: 2 },
   iconWrap:      {
     width: 44, height: 44, borderRadius: radius.xl,

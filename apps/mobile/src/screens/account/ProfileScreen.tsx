@@ -60,14 +60,14 @@ export function ProfileScreen() {
         <View style={styles.menuTextBox}>
           <Text style={styles.menuLabel}>{t('profile.appearance') || 'Theme'}</Text>
           <Text style={styles.menuSub}>
-            {preference === 'black' ? 'Black OLED theme active' : preference === 'light' ? 'Light theme active' : 'Matches phone setting'}
+            {preference === 'black' ? 'Midnight Blue theme active' : preference === 'light' ? 'Light theme active' : 'Matches phone setting'}
           </Text>
         </View>
       </View>
       <View style={styles.themePills}>
         {([
           { id: 'light',  label: t('profile.themeLight') || 'Light',  icon: 'sunny-outline' },
-          { id: 'black',  label: t('profile.themeBlack') || 'Black',  icon: 'moon' },
+          { id: 'black',  label: 'Midnight', icon: 'moon' },
           { id: 'system', label: t('profile.themeSystem') || 'Auto',  icon: 'phone-portrait-outline' },
         ] as Array<{ id: ThemePreference; label: string; icon: keyof typeof Ionicons.glyphMap }>).map((opt) => {
           const active = preference === opt.id

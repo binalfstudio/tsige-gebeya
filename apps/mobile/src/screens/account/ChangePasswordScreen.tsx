@@ -114,8 +114,8 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   backBtn:     { padding: spacing.xs },
   headerTitle: { flex: 1, fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.gray900, marginLeft: spacing.sm },
   container:   { padding: spacing.md, gap: spacing.md, paddingBottom: spacing['3xl'] },
-  infoCard:    { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, backgroundColor: colors.green50, borderRadius: radius.lg, padding: spacing.md },
-  infoText:    { flex: 1, fontSize: fontSize.sm, color: colors.green700, lineHeight: 20 },
+  infoCard:    { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, backgroundColor: colors.brandLight, borderRadius: radius.lg, padding: spacing.md },
+  infoText:    { flex: 1, fontSize: fontSize.sm, color: colors.brand, lineHeight: 20 },
   card:        { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, borderWidth: 1, borderColor: colors.gray200, gap: spacing.sm },
   btn:         { marginTop: spacing.sm },
 })

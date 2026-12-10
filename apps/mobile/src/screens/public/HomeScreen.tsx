@@ -514,9 +514,9 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: 10,
     borderRadius: radius.lg,
-    backgroundColor: isDark ? '#0B241A' : '#ECFDF5',
+    backgroundColor: isDark ? '#102142' : '#EFF6FF',
     borderWidth: 1,
-    borderColor: isDark ? '#1A4D38' : '#A7F3D0',
+    borderColor: isDark ? '#1E3A8A' : '#BFDBFE',
   },
   aiBannerIcon: {
     width: 34,

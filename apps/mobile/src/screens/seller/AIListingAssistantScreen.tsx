@@ -281,7 +281,7 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   scoreValue:     { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.brand },
   resultCard:     { backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, borderWidth: 1, borderColor: colors.gray200, gap: spacing.xs },
   warningCard:    { borderColor: colors.yellow700, backgroundColor: colors.yellow50 },
-  tipsCard:       { borderColor: colors.brand, backgroundColor: colors.green50 },
+  tipsCard:       { borderColor: colors.brand, backgroundColor: colors.brandLight },
   resultLabel:    { fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: colors.gray400, letterSpacing: 0.8 },
   resultValue:    { fontSize: fontSize.sm, color: colors.gray900, lineHeight: 20 },
   tagsRow:        { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
