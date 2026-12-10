@@ -12,10 +12,10 @@ import type { RootStackProps } from '@/navigation/types'
 
 const BENEFITS = [
   { icon: 'people-outline',           color: '#2563EB', text: 'Reach millions of buyers across Ethiopia' },
-  { icon: 'shield-checkmark-outline', color: '#3b82f6', text: 'Verified seller badge & buyer trust system' },
-  { icon: 'sparkles-outline',         color: '#8b5cf6', text: 'AI-powered listing creation assistant' },
-  { icon: 'analytics-outline',        color: '#f97316', text: 'Sales analytics & insights dashboard' },
-  { icon: 'notifications-outline',    color: '#f59e0b', text: 'Instant alerts for messages & buyer offers' },
+  { icon: 'shield-checkmark-outline', color: '#2563EB', text: 'Verified seller badge & buyer trust system' },
+  { icon: 'sparkles-outline',         color: '#1D4ED8', text: 'AI-powered listing creation assistant' },
+  { icon: 'analytics-outline',        color: '#2563EB', text: 'Sales analytics & insights dashboard' },
+  { icon: 'notifications-outline',    color: '#1D4ED8', text: 'Instant alerts for messages & buyer offers' },
 ]
 
 export function BecomeSellerScreen({ navigation }: RootStackProps<'BecomeSeller'>) {

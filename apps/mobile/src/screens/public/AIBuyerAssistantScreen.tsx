@@ -610,7 +610,7 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
   listingPrice: {
     fontSize: fontSize.sm,
     fontWeight: fontWeight.bold,
-    color: colors.brand,
+    color: colors.text,
   },
   orderNowBtn: {
     flexDirection: 'row',

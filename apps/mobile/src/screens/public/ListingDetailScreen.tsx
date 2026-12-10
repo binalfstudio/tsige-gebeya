@@ -597,7 +597,7 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
   price: {
     fontSize: fontSize['2xl'],
     fontWeight: fontWeight.extrabold,
-    color: colors.brand,
+    color: colors.text,
     letterSpacing: -0.5,
   },
   negBadge: {
@@ -736,7 +736,7 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
   },
   tagText: {
     fontSize: fontSize.xs,
-    color: colors.brand,
+    color: colors.textSecondary,
     fontWeight: fontWeight.semibold,
   },
 

@@ -357,7 +357,7 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
   // Card info
   cardInfo:  { flex: 1, gap: 4, justifyContent: 'center' },
   cardTitle: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.gray900, lineHeight: 18 },
-  cardPrice: { fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.brand },
+  cardPrice: { fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.text },
   metaRow:   { flexDirection: 'row', alignItems: 'center', gap: 4 },
   metaText:  { fontSize: fontSize.xs, color: colors.gray400 },
 

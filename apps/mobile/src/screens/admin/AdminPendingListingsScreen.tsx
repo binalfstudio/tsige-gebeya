@@ -219,7 +219,7 @@ const makeStyles = (colors: ThemeColors) => StyleSheet.create({
   thumbPlaceholder: { alignItems: 'center', justifyContent: 'center' },
   cardInfo:         { flex: 1, gap: 2 },
   title:            { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text },
-  price:            { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.brand },
+  price:            { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text },
   meta:             { fontSize: 11, color: colors.textMuted },
   desc:             { fontSize: fontSize.xs, color: colors.textSecondary, lineHeight: 17 },
   actions:          { flexDirection: 'row', gap: spacing.sm, paddingTop: spacing.xs },

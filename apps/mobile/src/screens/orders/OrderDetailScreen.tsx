@@ -1020,7 +1020,7 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
   itemPrice: {
     fontSize: fontSize.base,
     fontWeight: fontWeight.bold,
-    color: colors.brand,
+    color: colors.text,
   },
   tapHintRow: {
     flexDirection: 'row',

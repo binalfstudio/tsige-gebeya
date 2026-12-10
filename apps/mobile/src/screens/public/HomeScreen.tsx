@@ -187,7 +187,7 @@ export function HomeScreen() {
               onPress={() => nav.navigate('SearchTab')}
               hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
             >
-              <Ionicons name="options-outline" size={17} color={colors.gray500} />
+              <Ionicons name="options-outline" size={17} color={colors.brand} />
             </TouchableOpacity>
           )}
           {query.trim().length > 0 && (
@@ -263,7 +263,7 @@ export function HomeScreen() {
           <View style={styles.sectionHeader}>
             <View style={styles.sectionTitleRow}>
               <View style={styles.featuredIconBadge}>
-                <Ionicons name="star" size={13} color={colors.accent} />
+                <Ionicons name="star" size={13} color={colors.brand} />
               </View>
               <Text style={styles.sectionTitle}>Featured Picks</Text>
             </View>
@@ -575,7 +575,7 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: radius.sm,
-    backgroundColor: colors.accentLight,
+    backgroundColor: colors.brandLight,
     alignItems: 'center',
     justifyContent: 'center',
   },

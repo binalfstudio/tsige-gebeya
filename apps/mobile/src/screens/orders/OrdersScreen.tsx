@@ -441,7 +441,7 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
   itemPrice: {
     fontSize: fontSize.sm,
     fontWeight: fontWeight.bold,
-    color: colors.brand,
+    color: colors.text,
   },
   counterparty: {
     fontSize: fontSize.xs,

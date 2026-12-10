@@ -244,11 +244,11 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
   priceText: {
     fontSize: fontSize.base,
     fontWeight: fontWeight.extrabold,
-    color: colors.brand,
+    color: colors.text,
     flexShrink: 1,
   },
   negPill: {
-    backgroundColor: colors.brandLight,
+    backgroundColor: colors.cardMuted,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: radius.xs,
@@ -256,7 +256,7 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
   negText: {
     fontSize: 9,
     fontWeight: fontWeight.bold,
-    color: isDark ? colors.brand : colors.brandDark,
+    color: colors.textSecondary,
   },
   title: {
     fontSize: 13,

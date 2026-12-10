@@ -299,7 +299,7 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
     paddingHorizontal: spacing.sm, paddingVertical: 3, borderRadius: radius.full,
   },
   typeBadgeText: { fontSize: 11, fontWeight: fontWeight.bold },
-  pkgPrice: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.brand },
+  pkgPrice: { fontSize: fontSize.lg, fontWeight: fontWeight.extrabold, color: colors.text },
   pkgName: { fontSize: fontSize.base, fontWeight: fontWeight.bold, color: colors.gray900, marginTop: 2 },
   pkgDesc: { fontSize: fontSize.xs, color: colors.gray500, marginTop: 4, lineHeight: 17 },
   pkgFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.md },

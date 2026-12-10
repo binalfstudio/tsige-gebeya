@@ -12,29 +12,29 @@ interface IconSpec {
 
 const SLUG_ICON_MAP: Record<string, IconSpec> = {
   electronics:            { pack: 'ion', name: 'phone-portrait',          color: '#2563EB', darkColor: '#60A5FA' },
-  'phones-tablets':       { pack: 'ion', name: 'phone-portrait',          color: '#1D4ED8', darkColor: '#60A5FA' },
-  'computers-laptops':    { pack: 'ion', name: 'laptop',                  color: '#0284C7', darkColor: '#38BDF8' },
+  'phones-tablets':       { pack: 'ion', name: 'phone-portrait',          color: '#2563EB', darkColor: '#60A5FA' },
+  'computers-laptops':    { pack: 'ion', name: 'laptop',                  color: '#2563EB', darkColor: '#60A5FA' },
   vehicles:               { pack: 'ion', name: 'car-sport',               color: '#2563EB', darkColor: '#60A5FA' },
-  property:               { pack: 'ion', name: 'home',                    color: '#7C3AED', darkColor: '#A78BFA' },
-  fashion:                { pack: 'ion', name: 'shirt',                   color: '#DB2777', darkColor: '#F472B6' },
-  'home-furniture':       { pack: 'mci', name: 'sofa',                    color: '#EA580C', darkColor: '#FB923C' },
-  services:               { pack: 'ion', name: 'construct',               color: '#0891B2', darkColor: '#22D3EE' },
-  agriculture:            { pack: 'ion', name: 'leaf',                    color: '#16A34A', darkColor: '#4ADE80' },
-  'baby-kids':            { pack: 'mci', name: 'baby-carriage',           color: '#D97706', darkColor: '#FBBF24' },
-  'sports-fitness':       { pack: 'ion', name: 'fitness',                 color: '#DC2626', darkColor: '#F87171' },
-  'books-education':      { pack: 'ion', name: 'book',                    color: '#4F46E5', darkColor: '#818CF8' },
-  'beauty-personal-care': { pack: 'ion', name: 'sparkles',                color: '#C026D3', darkColor: '#E879F9' },
-  'food-beverages':       { pack: 'ion', name: 'cafe',                    color: '#CA8A04', darkColor: '#FACC15' },
-  'industrial-business':  { pack: 'ion', name: 'business',                color: '#475569', darkColor: '#94A3B8' },
-  jobs:                   { pack: 'ion', name: 'briefcase',               color: '#0D9488', darkColor: '#2DD4BF' },
-  other:                  { pack: 'ion', name: 'cube',                    color: '#6366F1', darkColor: '#818CF8' },
+  property:               { pack: 'ion', name: 'home',                    color: '#2563EB', darkColor: '#60A5FA' },
+  fashion:                { pack: 'ion', name: 'shirt',                   color: '#2563EB', darkColor: '#60A5FA' },
+  'home-furniture':       { pack: 'mci', name: 'sofa',                    color: '#2563EB', darkColor: '#60A5FA' },
+  services:               { pack: 'ion', name: 'construct',               color: '#2563EB', darkColor: '#60A5FA' },
+  agriculture:            { pack: 'ion', name: 'leaf',                    color: '#2563EB', darkColor: '#60A5FA' },
+  'baby-kids':            { pack: 'mci', name: 'baby-carriage',           color: '#2563EB', darkColor: '#60A5FA' },
+  'sports-fitness':       { pack: 'ion', name: 'fitness',                 color: '#2563EB', darkColor: '#60A5FA' },
+  'books-education':      { pack: 'ion', name: 'book',                    color: '#2563EB', darkColor: '#60A5FA' },
+  'beauty-personal-care': { pack: 'ion', name: 'sparkles',                color: '#2563EB', darkColor: '#60A5FA' },
+  'food-beverages':       { pack: 'ion', name: 'cafe',                    color: '#2563EB', darkColor: '#60A5FA' },
+  'industrial-business':  { pack: 'ion', name: 'business',                color: '#2563EB', darkColor: '#60A5FA' },
+  jobs:                   { pack: 'ion', name: 'briefcase',               color: '#2563EB', darkColor: '#60A5FA' },
+  other:                  { pack: 'ion', name: 'cube',                    color: '#2563EB', darkColor: '#60A5FA' },
 }
 
 const FALLBACK_LIST: IconSpec[] = [
   { pack: 'ion', name: 'grid',           color: '#2563EB', darkColor: '#60A5FA' },
   { pack: 'ion', name: 'pricetag',       color: '#2563EB', darkColor: '#60A5FA' },
-  { pack: 'ion', name: 'bag-handle',     color: '#EA580C', darkColor: '#FB923C' },
-  { pack: 'ion', name: 'compass',        color: '#7C3AED', darkColor: '#A78BFA' },
+  { pack: 'ion', name: 'bag-handle',     color: '#2563EB', darkColor: '#60A5FA' },
+  { pack: 'ion', name: 'compass',        color: '#2563EB', darkColor: '#60A5FA' },
 ]
 
 function resolveSpec(slug: string | undefined, index: number): IconSpec {

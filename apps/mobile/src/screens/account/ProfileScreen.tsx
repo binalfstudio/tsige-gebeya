@@ -50,11 +50,11 @@ export function ProfileScreen() {
   const themeSelector = (
     <View style={[styles.themeCard, shadow.sm]}>
       <View style={styles.themeHeader}>
-        <View style={[styles.menuIconBox, { backgroundColor: isDark ? '#2B2107' : '#EEF2FF' }]}>
+        <View style={[styles.menuIconBox, { backgroundColor: colors.brandLight }]}>
           <Ionicons
             name={isDark ? 'moon' : 'sunny'}
             size={18}
-            color={isDark ? colors.gold : '#6366F1'}
+            color={colors.brand}
           />
         </View>
         <View style={styles.menuTextBox}>
@@ -263,11 +263,11 @@ export function ProfileScreen() {
             highlight
           />
           <MenuDivider />
-          <MenuItem icon="heart" color={colors.red500} label={t('profile.savedListings')} onPress={() => nav.navigate('Main', { screen: 'FavoritesTab' })} />
+          <MenuItem icon="heart" color={colors.brand} label={t('profile.savedListings')} onPress={() => nav.navigate('Main', { screen: 'FavoritesTab' })} />
           <MenuDivider />
-          <MenuItem icon="chatbubbles" color={colors.blue500} label={t('profile.messages')} onPress={() => nav.navigate('Conversations')} />
+          <MenuItem icon="chatbubbles" color={colors.brand} label={t('profile.messages')} onPress={() => nav.navigate('Conversations')} />
           <MenuDivider />
-          <MenuItem icon="notifications" color={colors.orange} label={t('profile.notifications')} badge={unreadCount} onPress={() => nav.navigate('Notifications')} />
+          <MenuItem icon="notifications" color={colors.brand} label={t('profile.notifications')} badge={unreadCount} onPress={() => nav.navigate('Notifications')} />
           <MenuDivider />
           <MenuItem
             icon="sparkles"
@@ -281,11 +281,11 @@ export function ProfileScreen() {
 
         {/* ── Menu: Settings ───────────────────────── */}
         <View style={[styles.menuCard, shadow.sm]}>
-          <MenuItem icon="settings" color={colors.gray500} label={t('profile.accountSettings')} onPress={() => nav.navigate('AccountSettings')} />
+          <MenuItem icon="settings" color={colors.brand} label={t('profile.accountSettings')} onPress={() => nav.navigate('AccountSettings')} />
           <MenuDivider />
-          <MenuItem icon="location" color="#8b5cf6" label={t('profile.myAddresses')} onPress={() => nav.navigate('Addresses')} />
+          <MenuItem icon="location" color={colors.brand} label={t('profile.myAddresses')} onPress={() => nav.navigate('Addresses')} />
           <MenuDivider />
-          <MenuItem icon="key" color={colors.accent} label="Change Password" onPress={() => nav.navigate('ChangePassword')} />
+          <MenuItem icon="key" color={colors.brand} label="Change Password" onPress={() => nav.navigate('ChangePassword')} />
           {isSeller && (
             <>
               <MenuDivider />
@@ -295,7 +295,7 @@ export function ProfileScreen() {
           {isSeller && (
             <>
               <MenuDivider />
-              <MenuItem icon="sparkles" color="#06b6d4" label="AI Listing Assistant" onPress={() => nav.navigate('AIAssistant')} highlight />
+              <MenuItem icon="sparkles" color={colors.brand} label="AI Listing Assistant" onPress={() => nav.navigate('AIAssistant')} highlight />
             </>
           )}
           {isAdmin && (
@@ -461,7 +461,7 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
   menuIconBox:   { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginRight: spacing.md },
   menuTextBox:   { flex: 1 },
   menuLabel:     { fontSize: fontSize.base, color: colors.gray900, fontWeight: fontWeight.medium },
-  menuLabelHighlight: { color: colors.brand, fontWeight: fontWeight.semibold },
+  menuLabelHighlight: { color: colors.text, fontWeight: fontWeight.semibold },
   menuSub:       { fontSize: fontSize.xs, color: colors.gray500, marginTop: 2 },
   badge:         { backgroundColor: colors.red500, minWidth: 20, height: 20, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
   badgeText:     { fontSize: 10, fontWeight: fontWeight.bold, color: colors.white },

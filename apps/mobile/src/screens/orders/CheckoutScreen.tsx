@@ -324,7 +324,7 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
   itemPrice: {
     fontSize: fontSize.base,
     fontWeight: fontWeight.bold,
-    color: colors.brand,
+    color: colors.text,
   },
   inStockBadge: {
     flexDirection: 'row',
@@ -458,7 +458,7 @@ const makeStyles = (colors: ThemeColors, isDark: boolean) => StyleSheet.create({
   totalVal: {
     fontSize: fontSize.lg,
     fontWeight: fontWeight.bold,
-    color: colors.brand,
+    color: colors.text,
   },
   guaranteeBox: {
     flexDirection: 'row',
